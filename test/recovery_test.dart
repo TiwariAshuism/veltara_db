@@ -1,0 +1,148 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:veltara_db/src/engine/codec.dart';
+import 'package:veltara_db/src/engine/engine.dart';
+
+void main() {
+  late Directory d;
+  setUp(() {
+    d = Directory.systemTemp.createTempSync();
+  });
+  tearDown(() {
+    d.deleteSync(recursive: true);
+  });
+  for (final target in ['MANIFEST', '1.wal', '1.sst']) {
+    test('compaction preserves damaged $target and refuses writes', () async {
+      final db = Engine(d.path, bufferBytes: 1);
+      addTearDown(db.close);
+      db.commit({'k': Uint8List(2)});
+      await db.compact();
+      db.commit({'k': Uint8List(3)});
+      final file = File('${d.path}/$target');
+      final damaged = file.readAsBytesSync();
+      damaged[damaged.length - 6] ^= 1;
+      file.writeAsBytesSync(damaged, flush: true);
+      await expectLater(db.compact(), throwsFormatException);
+      expect(file.readAsBytesSync(), damaged);
+      expect(db.needsCompaction, isFalse);
+      expect(() => db.commit({'k': null}), throwsStateError);
+    });
+  }
+  final data = Uint8List.fromList([10, 11]);
+  for (final failure in ['write', 'flush', 'sorted', 'manifest']) {
+    test('preserve committed state at $failure failure', () async {
+      final first = Engine(d.path)..commit({'a': data});
+      first.close();
+      final db = Engine(
+        d.path,
+        fault: (at) {
+          if (at == failure) {
+            throw const FileSystemException(
+              'Injected ENOSPC',
+              '',
+              OSError('no space', 28),
+            );
+          }
+        },
+      );
+      if (failure == 'write' || failure == 'flush') {
+        expect(
+          () => db.commit({'a': null, 'b': data}),
+          throwsA(isA<FileSystemException>()),
+        );
+      } else {
+        await expectLater(db.compact(), throwsA(isA<FileSystemException>()));
+      }
+      db.close();
+      for (var i = 0; i < 2; i++) {
+        final check = Engine(d.path);
+        expect(check.read('a'), data);
+        expect(check.read('b'), isNull);
+        check.verify();
+        check.close();
+      }
+    });
+  }
+  test('all partial final frames are uncommitted', () {
+    final bytes = frame(2, {'a': null, 'b': data});
+    final db = Engine(d.path)..commit({'a': data});
+    db.close();
+    final file = File('${d.path}/0.wal');
+    for (var i = 1; i < bytes.length; i++) {
+      file.writeAsBytesSync(bytes.sublist(0, i), mode: FileMode.append);
+      final next = Engine(d.path);
+      expect(next.read('a'), data);
+      expect(next.read('b'), isNull);
+      next.close();
+    }
+  });
+  test('corruption blocks open and preserves original', () {
+    final db = Engine(d.path)..commit({'a': data});
+    db.close();
+    final file = File('${d.path}/0.wal');
+    final bytes = file.readAsBytesSync();
+    bytes[22] ^= 1;
+    file.writeAsBytesSync(bytes);
+    expect(() => Engine(d.path), throwsFormatException);
+    expect(file.readAsBytesSync(), bytes);
+  });
+  test('compaction never resurrects tombstones', () async {
+    final db = Engine(d.path, bufferBytes: 1)..commit({'a': data, 'b': data});
+    expect(db.needsCompaction, true);
+    await db.compact();
+    expect(db.memoryBytes, 0);
+    db.commit({'a': null});
+    await db.compact();
+    db.close();
+    final next = Engine(d.path);
+    expect(next.read('b'), data);
+    expect(next.read('a'), isNull);
+    next.verify();
+    next.close();
+  });
+
+  test(
+    'safe interrupted initialization and rollover after repeated overwrite',
+    () async {
+      expect(
+        () => Engine(
+          d.path,
+          fault: (at) {
+            if (at == 'manifest') throw StateError('stop');
+          },
+        ),
+        throwsStateError,
+      );
+      final db = Engine(d.path, bufferBytes: 128);
+      for (int i = 0; i < 20; i++) {
+        db.commit({'a': data});
+      }
+      expect(db.needsCompaction, true);
+      await db.compact();
+      expect(db.needsCompaction, false);
+      db.close();
+    },
+  );
+  test('missing entire sorted frame is detected', () async {
+    final db = Engine(d.path)..commit({'a': data, 'b': data});
+    await db.compact();
+    db.close();
+    final file = File('${d.path}/1.sst');
+    final bytes = file.readAsBytesSync().sublist(frame(1, {'a': data}).length);
+    file.writeAsBytesSync(bytes);
+    expect(() => Engine(d.path), throwsFormatException);
+    expect(file.readAsBytesSync(), bytes);
+  });
+  test('replay crosses page boundaries and validates long payloads', () {
+    final value = Uint8List(300000)..last = 7;
+    final db = Engine(d.path)
+      ..commit({'a': value})
+      ..commit({'b': data});
+    db.close();
+    final next = Engine(d.path);
+    expect(next.read('a')?.last, 7);
+    expect(next.read('b'), data);
+    next.close();
+  });
+}

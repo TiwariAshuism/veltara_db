@@ -1,0 +1,654 @@
+{
+  "profile": [
+    {
+      "mode": "durable",
+      "n": 1000,
+      "createUs": 12757,
+      "writeOpsSec": 11003,
+      "writeUs": [
+        81,
+        124,
+        184
+      ],
+      "diskAfterWrites": 68824,
+      "readOpsSec": 14888,
+      "readUs": [
+        62,
+        90,
+        163
+      ],
+      "missingOpsSec": 12852,
+      "missingUs": [
+        63,
+        96,
+        531
+      ],
+      "batchWriteOpsSec": 297,
+      "batchWriteUs": [
+        3456,
+        5070,
+        5070
+      ],
+      "batchReadOpsSec": 248,
+      "batchReadUs": [
+        2934,
+        7414,
+        7414
+      ],
+      "indexedWriteOpsSec": 12146,
+      "indexedWriteUs": [
+        75,
+        109,
+        169
+      ],
+      "queryOpsSec": 10178,
+      "queryUs": [
+        53,
+        67,
+        426
+      ],
+      "codecUs": 829,
+      "reopenUs": 10337,
+      "peakRSS": 183648256,
+      "diskBytes": 419434
+    },
+    {
+      "mode": "buffered",
+      "n": 1000,
+      "createUs": 2210,
+      "writeOpsSec": 21032,
+      "writeUs": [
+        44,
+        61,
+        90
+      ],
+      "diskAfterWrites": 68824,
+      "readOpsSec": 18492,
+      "readUs": [
+        51,
+        73,
+        104
+      ],
+      "missingOpsSec": 19881,
+      "missingUs": [
+        46,
+        59,
+        71
+      ],
+      "batchWriteOpsSec": 865,
+      "batchWriteUs": [
+        1100,
+        1502,
+        1502
+      ],
+      "batchReadOpsSec": 1599,
+      "batchReadUs": [
+        608,
+        706,
+        706
+      ],
+      "indexedWriteOpsSec": 15566,
+      "indexedWriteUs": [
+        58,
+        96,
+        151
+      ],
+      "queryOpsSec": 16464,
+      "queryUs": [
+        53,
+        81,
+        168
+      ],
+      "codecUs": 593,
+      "reopenUs": 5677,
+      "peakRSS": 190136320,
+      "diskBytes": 419434
+    },
+    {
+      "mode": "durable",
+      "n": 1000,
+      "createUs": 12871,
+      "writeOpsSec": 11333,
+      "writeUs": [
+        79,
+        114,
+        177
+      ],
+      "diskAfterWrites": 68824,
+      "readOpsSec": 14780,
+      "readUs": [
+        64,
+        91,
+        142
+      ],
+      "missingOpsSec": 14459,
+      "missingUs": [
+        55,
+        97,
+        344
+      ],
+      "batchWriteOpsSec": 299,
+      "batchWriteUs": [
+        3239,
+        5314,
+        5314
+      ],
+      "batchReadOpsSec": 262,
+      "batchReadUs": [
+        2959,
+        8354,
+        8354
+      ],
+      "indexedWriteOpsSec": 12486,
+      "indexedWriteUs": [
+        73,
+        104,
+        149
+      ],
+      "queryOpsSec": 11041,
+      "queryUs": [
+        51,
+        73,
+        257
+      ],
+      "codecUs": 789,
+      "reopenUs": 9792,
+      "peakRSS": 185221120,
+      "diskBytes": 419434
+    },
+    {
+      "mode": "buffered",
+      "n": 1000,
+      "createUs": 1859,
+      "writeOpsSec": 20713,
+      "writeUs": [
+        46,
+        63,
+        85
+      ],
+      "diskAfterWrites": 68824,
+      "readOpsSec": 18331,
+      "readUs": [
+        53,
+        66,
+        83
+      ],
+      "missingOpsSec": 19194,
+      "missingUs": [
+        52,
+        55,
+        66
+      ],
+      "batchWriteOpsSec": 865,
+      "batchWriteUs": [
+        1065,
+        1443,
+        1443
+      ],
+      "batchReadOpsSec": 1667,
+      "batchReadUs": [
+        596,
+        651,
+        651
+      ],
+      "indexedWriteOpsSec": 16003,
+      "indexedWriteUs": [
+        59,
+        86,
+        134
+      ],
+      "queryOpsSec": 16121,
+      "queryUs": [
+        53,
+        96,
+        142
+      ],
+      "codecUs": 628,
+      "reopenUs": 5685,
+      "peakRSS": 189661184,
+      "diskBytes": 419434
+    },
+    {
+      "mode": "durable",
+      "n": 1000,
+      "createUs": 12331,
+      "writeOpsSec": 11358,
+      "writeUs": [
+        79,
+        113,
+        175
+      ],
+      "diskAfterWrites": 68824,
+      "readOpsSec": 14435,
+      "readUs": [
+        64,
+        97,
+        162
+      ],
+      "missingOpsSec": 14453,
+      "missingUs": [
+        55,
+        99,
+        273
+      ],
+      "batchWriteOpsSec": 307,
+      "batchWriteUs": [
+        3292,
+        4876,
+        4876
+      ],
+      "batchReadOpsSec": 252,
+      "batchReadUs": [
+        3097,
+        8608,
+        8608
+      ],
+      "indexedWriteOpsSec": 12436,
+      "indexedWriteUs": [
+        72,
+        105,
+        153
+      ],
+      "queryOpsSec": 10830,
+      "queryUs": [
+        51,
+        67,
+        310
+      ],
+      "codecUs": 753,
+      "reopenUs": 10318,
+      "peakRSS": 185221120,
+      "diskBytes": 419434
+    },
+    {
+      "mode": "buffered",
+      "n": 1000,
+      "createUs": 2281,
+      "writeOpsSec": 20450,
+      "writeUs": [
+        46,
+        62,
+        90
+      ],
+      "diskAfterWrites": 68824,
+      "readOpsSec": 17730,
+      "readUs": [
+        54,
+        72,
+        85
+      ],
+      "missingOpsSec": 18622,
+      "missingUs": [
+        52,
+        59,
+        74
+      ],
+      "batchWriteOpsSec": 902,
+      "batchWriteUs": [
+        1049,
+        1415,
+        1415
+      ],
+      "batchReadOpsSec": 1631,
+      "batchReadUs": [
+        597,
+        665,
+        665
+      ],
+      "indexedWriteOpsSec": 16114,
+      "indexedWriteUs": [
+        58,
+        80,
+        125
+      ],
+      "queryOpsSec": 16273,
+      "queryUs": [
+        57,
+        82,
+        135
+      ],
+      "codecUs": 577,
+      "reopenUs": 5516,
+      "peakRSS": 191332352,
+      "diskBytes": 419434
+    },
+    {
+      "mode": "durable",
+      "n": 1000,
+      "createUs": 12244,
+      "writeOpsSec": 11686,
+      "writeUs": [
+        76,
+        115,
+        161
+      ],
+      "diskAfterWrites": 68824,
+      "readOpsSec": 14676,
+      "readUs": [
+        64,
+        90,
+        145
+      ],
+      "missingOpsSec": 14579,
+      "missingUs": [
+        57,
+        102,
+        280
+      ],
+      "batchWriteOpsSec": 308,
+      "batchWriteUs": [
+        2986,
+        4931,
+        4931
+      ],
+      "batchReadOpsSec": 273,
+      "batchReadUs": [
+        3201,
+        6510,
+        6510
+      ],
+      "indexedWriteOpsSec": 12573,
+      "indexedWriteUs": [
+        71,
+        107,
+        170
+      ],
+      "queryOpsSec": 11383,
+      "queryUs": [
+        51,
+        61,
+        74
+      ],
+      "codecUs": 749,
+      "reopenUs": 9831,
+      "peakRSS": 184827904,
+      "diskBytes": 419434
+    },
+    {
+      "mode": "buffered",
+      "n": 1000,
+      "createUs": 2236,
+      "writeOpsSec": 20355,
+      "writeUs": [
+        46,
+        64,
+        86
+      ],
+      "diskAfterWrites": 68824,
+      "readOpsSec": 17942,
+      "readUs": [
+        54,
+        70,
+        88
+      ],
+      "missingOpsSec": 19066,
+      "missingUs": [
+        51,
+        58,
+        67
+      ],
+      "batchWriteOpsSec": 874,
+      "batchWriteUs": [
+        1085,
+        1515,
+        1515
+      ],
+      "batchReadOpsSec": 1508,
+      "batchReadUs": [
+        596,
+        907,
+        907
+      ],
+      "indexedWriteOpsSec": 16028,
+      "indexedWriteUs": [
+        59,
+        81,
+        126
+      ],
+      "queryOpsSec": 16578,
+      "queryUs": [
+        56,
+        76,
+        127
+      ],
+      "codecUs": 590,
+      "reopenUs": 5460,
+      "peakRSS": 191332352,
+      "diskBytes": 419434
+    },
+    {
+      "mode": "durable",
+      "n": 1000,
+      "createUs": 12208,
+      "writeOpsSec": 11404,
+      "writeUs": [
+        78,
+        117,
+        186
+      ],
+      "diskAfterWrites": 68824,
+      "readOpsSec": 14728,
+      "readUs": [
+        64,
+        90,
+        145
+      ],
+      "missingOpsSec": 14219,
+      "missingUs": [
+        55,
+        106,
+        434
+      ],
+      "batchWriteOpsSec": 298,
+      "batchWriteUs": [
+        3233,
+        4912,
+        4912
+      ],
+      "batchReadOpsSec": 262,
+      "batchReadUs": [
+        2868,
+        6563,
+        6563
+      ],
+      "indexedWriteOpsSec": 12517,
+      "indexedWriteUs": [
+        72,
+        103,
+        200
+      ],
+      "queryOpsSec": 11221,
+      "queryUs": [
+        50,
+        67,
+        118
+      ],
+      "codecUs": 789,
+      "reopenUs": 9449,
+      "peakRSS": 184991744,
+      "diskBytes": 419434
+    },
+    {
+      "mode": "buffered",
+      "n": 1000,
+      "createUs": 1857,
+      "writeOpsSec": 20692,
+      "writeUs": [
+        46,
+        64,
+        90
+      ],
+      "diskAfterWrites": 68824,
+      "readOpsSec": 17873,
+      "readUs": [
+        54,
+        69,
+        88
+      ],
+      "missingOpsSec": 19153,
+      "missingUs": [
+        51,
+        56,
+        71
+      ],
+      "batchWriteOpsSec": 844,
+      "batchWriteUs": [
+        1220,
+        1429,
+        1429
+      ],
+      "batchReadOpsSec": 1677,
+      "batchReadUs": [
+        599,
+        614,
+        614
+      ],
+      "indexedWriteOpsSec": 16232,
+      "indexedWriteUs": [
+        58,
+        81,
+        128
+      ],
+      "queryOpsSec": 16453,
+      "queryUs": [
+        56,
+        80,
+        123
+      ],
+      "codecUs": 622,
+      "reopenUs": 5436,
+      "peakRSS": 190513152,
+      "diskBytes": 419434
+    }
+  ],
+  "scale": [
+    {
+      "records": 10000,
+      "writeMs": 8,
+      "compactMs": 58,
+      "openMs": 21,
+      "scanMs": 0,
+      "readMs": 22,
+      "mergeMs": 101,
+      "verifyMs": 21,
+      "peakRSS": 61718528,
+      "disk": 487869
+    },
+    {
+      "records": 100000,
+      "writeMs": 83,
+      "compactMs": 539,
+      "openMs": 230,
+      "scanMs": 5,
+      "readMs": 232,
+      "mergeMs": 996,
+      "verifyMs": 236,
+      "peakRSS": 93978624,
+      "disk": 5077869
+    },
+    {
+      "records": 1000000,
+      "writeMs": 851,
+      "compactMs": 7557,
+      "openMs": 2376,
+      "scanMs": 61,
+      "readMs": 2429,
+      "mergeMs": 10753,
+      "verifyMs": 2475,
+      "peakRSS": 445005824,
+      "disk": 52777869
+    },
+    {
+      "records": 10000,
+      "writeMs": 9,
+      "compactMs": 53,
+      "openMs": 21,
+      "scanMs": 0,
+      "readMs": 22,
+      "mergeMs": 100,
+      "verifyMs": 21,
+      "peakRSS": 61407232,
+      "disk": 487869
+    },
+    {
+      "records": 100000,
+      "writeMs": 82,
+      "compactMs": 538,
+      "openMs": 229,
+      "scanMs": 5,
+      "readMs": 230,
+      "mergeMs": 985,
+      "verifyMs": 233,
+      "peakRSS": 94142464,
+      "disk": 5077869
+    },
+    {
+      "records": 1000000,
+      "writeMs": 844,
+      "compactMs": 7683,
+      "openMs": 2366,
+      "scanMs": 61,
+      "readMs": 2433,
+      "mergeMs": 10732,
+      "verifyMs": 2431,
+      "peakRSS": 447692800,
+      "disk": 52777869
+    },
+    {
+      "records": 10000,
+      "writeMs": 9,
+      "compactMs": 53,
+      "openMs": 21,
+      "scanMs": 0,
+      "readMs": 22,
+      "mergeMs": 100,
+      "verifyMs": 21,
+      "peakRSS": 61669376,
+      "disk": 487869
+    },
+    {
+      "records": 100000,
+      "writeMs": 82,
+      "compactMs": 544,
+      "openMs": 234,
+      "scanMs": 5,
+      "readMs": 229,
+      "mergeMs": 994,
+      "verifyMs": 234,
+      "peakRSS": 94044160,
+      "disk": 5077869
+    },
+    {
+      "records": 1000000,
+      "writeMs": 848,
+      "compactMs": 6444,
+      "openMs": 2377,
+      "scanMs": 61,
+      "readMs": 2424,
+      "mergeMs": 10714,
+      "verifyMs": 2443,
+      "peakRSS": 441466880,
+      "disk": 52777869
+    }
+  ],
+  "access": [
+    {
+      "cold": 26537,
+      "range": 405515,
+      "sort": 174131,
+      "cache": 1483577
+    },
+    {
+      "cold": 27047,
+      "range": 402431,
+      "sort": 174838,
+      "cache": 1479510
+    },
+    {
+      "cold": 26582,
+      "range": 404208,
+      "sort": 162838,
+      "cache": 1503930
+    }
+  ]
+}

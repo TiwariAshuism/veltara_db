@@ -1,0 +1,10 @@
+.dart_tool/
+build/
+.DS_Store
+packages/
+pubspec.lock
+.flutter-plugins-dependencies
+lib/src/veltara_db_base.dart
+tool/
+benchmark/
+.github/

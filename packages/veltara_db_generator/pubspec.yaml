@@ -1,0 +1,12 @@
+name: veltara_db_generator
+description: Optional generator utilities for Flutter applications using the Veltara DB embedded storage engine.
+version: 0.1.0-dev.1
+repository: https://github.com/TiwariAshuism/veltara_db
+environment:
+  sdk: ^3.10.0
+dependencies:
+  veltara_db: ^0.1.0-dev.1
+dev_dependencies:
+  lints: ^6.0.0
+  flutter_test:
+    sdk: flutter

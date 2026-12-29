@@ -1,0 +1,42 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/widgets.dart';
+import 'package:veltara_db/veltara_db.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final root = Directory.systemTemp.createTempSync('velt-release-');
+  var status = 1;
+  try {
+    for (final mode in Durability.values) {
+      Future<Veltara> open() =>
+          Veltara.open(root: root, name: mode.name, durability: mode);
+      var db = await open();
+      final times = <String, Object>{'mode': mode.name, 'n': 10000};
+      final clock = Stopwatch()..start();
+      for (var i = 0; i < 10000; i++) {
+        await db.kv.put('$i', i);
+      }
+      times['writeUs'] = clock.elapsedMicroseconds;
+      await db.close();
+      clock.reset();
+      db = await open();
+      times['openUs'] = clock.elapsedMicroseconds;
+      clock.reset();
+      for (var i = 0; i < 10000; i++) {
+        if (await db.kv.get('$i') != i) throw StateError('Missing $i');
+      }
+      times['readUs'] = clock.elapsedMicroseconds;
+      await db.verifyIntegrity();
+      await db.close();
+      stdout.writeln('VELTARA_RESULT ${jsonEncode(times)}');
+    }
+    status = 0;
+  } catch (e, stack) {
+    stderr.writeln('$e\n$stack');
+  } finally {
+    root.deleteSync(recursive: true);
+    await stdout.flush();
+    exit(status);
+  }
+}

@@ -1,0 +1,41 @@
+import 'dart:ui' show FrameTiming;
+import 'dart:developer' as dev;
+import 'dart:isolate';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:veltara_db/veltara_db.dart';
+import 'package:vm_service/vm_service_io.dart';
+
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('frame timings during 60 batches of 20 writes', (tester) async {
+    final db = await Veltara.open(name: 'frames');
+    final uri=(await dev.Service.getInfo()).serverWebSocketUri;
+    final vm=uri==null||!const bool.fromEnvironment('VM_ALLOCATIONS')?null:await vmServiceConnectUri(uri.toString());
+    final id=dev.Service.getIsolateId(Isolate.current)!;
+    try{
+      await vm?.getAllocationProfile(id,reset:true);
+      final timings=<FrameTiming>[];
+      void collect(List<FrameTiming> batch)=>timings.addAll(batch);
+      binding.addTimingsCallback(collect);
+      try{
+        for(int i=0;i<60;i++){
+          await tester.pumpWidget(Text('frame $i', textDirection:TextDirection.ltr));
+          await db.kv.putAll({for(int j=0;j<20;j++)'$i.$j':j});
+        }
+        await Future<void>.delayed(const Duration(seconds:2));
+      }finally{binding.removeTimingsCallback(collect);}
+      expect(timings,isNotEmpty);
+      final build=timings.map((f)=>f.buildDuration.inMicroseconds).toList()..sort();
+      final raster=timings.map((f)=>f.rasterDuration.inMicroseconds).toList()..sort();
+      final n=(timings.length*.95).ceil()-1;
+      final alloc=await vm?.getAllocationProfile(id);
+      final bytes=alloc?.members?.fold<int>(0,(n,c)=>n+(c.accumulatedSize??0));
+      debugPrint('samples=${timings.length} p95BuildUs=${build[n]} p95RasterUs=${raster[n]} UI_allocated_bytes=$bytes');
+    }finally{
+      await vm?.dispose();
+      await db.close();
+    }
+  });
+}

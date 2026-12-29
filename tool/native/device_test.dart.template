@@ -1,0 +1,40 @@
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:veltara_db/veltara_db.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final name = 'native_${DateTime.now().microsecondsSinceEpoch}';
+  testWidgets('commit, compact, indexed query and reopen', (tester) async {
+    final adapter = Adapter<Document>('docs', (v) => v['id'] as String, (v) => v, (v) => v);
+    final db = await Veltara.open(name: name, adapters: [adapter]);
+    await db.collection<Document>().index(['body']);
+    await db.atomic((tx) async {
+      await tx.kv.put('flag', true);
+      await tx.collection<Document>().put({'id':'one','body':'sample'});
+    });
+    await db.compact();
+    await db.close();
+    final second = await Veltara.open(name: name, adapters: [adapter]);
+    try {
+      expect(await second.kv.get('flag'), true);
+      expect((await second.collection<Document>().query().where('body','=','sample').find()).single['id'], 'one');
+      await second.verifyIntegrity();
+    } finally {
+      await second.close();
+    }
+  });
+  testWidgets('native vault and rotation', (tester) async {
+    final db = await Veltara.open(name: name);
+    try {
+      final vault=Platform.isMacOS?db.vault.useMacOsLoginKeychain():db.vault;
+      await vault.put('token','test-only');
+      await vault.rotate('token');
+      expect(await vault.get('token'),'test-only');
+      await vault.delete('token');
+    } finally {
+      await db.close();
+    }
+  });
+}
