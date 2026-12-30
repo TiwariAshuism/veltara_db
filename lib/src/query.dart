@@ -355,6 +355,12 @@ class Query<T> {
   Future<List<Document>> project(List<String> fields, {int limit = 100}) =>
       _run(limit: limit, projection: fields);
 
+  /// Estimate distinct non-null scalar values across all matching records.
+  /// Uses 4096 HyperLogLog registers. Do not use for exact decisions.
+  Future<int> approximateDistinct(String field) async =>
+      (await _run(aggregate: 'approxDistinct', field: field)).single['value']
+          as int;
+
   /// Compute count, sum, avg, min or max across non-null field values.
   Future<num?> aggregate(String op, String field) async {
     if (!const ['min', 'max', 'count', 'avg', 'sum'].contains(op)) {

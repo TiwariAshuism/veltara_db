@@ -274,6 +274,7 @@ extension _Indexes on _View {
     late final best = SplayTreeSet<_Row>(compare);
 
     final agg = request['aggregate'] as String?;
+    final distinct = agg == 'approxDistinct' ? _Distinct() : null;
     int count = 0;
     num? total;
     for (final id in selected ?? keys(ns)) {
@@ -287,6 +288,10 @@ extension _Indexes on _View {
         if (agg != null) {
           final v = row[request['field']];
           if (v == null) continue;
+          if (distinct != null) {
+            distinct.add(v);
+            continue;
+          }
           count++;
           if (agg == 'count') continue;
           if (v is! num) throw ArgumentError('Numeric field required');
@@ -310,6 +315,11 @@ extension _Indexes on _View {
           }
         }
       }
+    }
+    if (distinct != null) {
+      return [
+        {'value': distinct.estimate()},
+      ];
     }
     if (agg != null) {
       return [
