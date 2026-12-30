@@ -4,6 +4,7 @@ Use the Flutter stable channel. Run flutter pub get, dart analyze and flutter te
 
 | Check | Command |
 |---|---|
+| Clean consumer with a temporary registry | dart tool/check_hosted.dart |
 | Host app | dart tool/native/run.dart macos |
 | Android | dart tool/native/run.dart emulator-5554 |
 | Linux desktop with a keyring session | dart tool/native/run.dart linux |
@@ -26,3 +27,12 @@ Performance tests run in a debug runner. Results depend on workload, device and 
 - Run `flutter test --no-pub -r expanded benchmark/access_test.dart` for the first indexed range, 50 repeated ranges, ten descending pages and 500 cache writes. Use the same Flutter revision, host and dataset. Record cold and repeated timings separately.
 - Run `dart tool/native/run.dart macos-release` to build and run the disposable release host. This probe validates 10,000 values in each mode after reopening. The macOS smoke test checks secure storage separately.
 - Run the Windows verification workflow on a Windows runner with Flutter desktop prerequisites. It requires an interactive credential store for the native test. A configured workflow is not a passing run.
+
+
+## Hosted resolution rehearsal
+
+Run `dart tool/check_hosted.dart` from the repository root with Flutter and tar on PATH. A loopback registry serves the four library archives. Third-party metadata requests redirect to pub.dev. A fresh Flutter consumer uses a disposable package cache and runs the generator, typed adapter, SQLite and Hive fixtures without path overrides. The check performs no uploads. The separate release dry runs validate archive contents and can report local override hints for the three extensions.
+
+## Import safety
+
+Store snapshots in a private writable directory. Capture removes incomplete output on a handled failure. Restore checks a temporary copy against the supplied digest and validates all keys before starting batches. Allow disk space for that copy and memory proportional to the unique key set. Keep the original until verification completes. After a process kill, remove abandoned `.velt-import-*` directories only when no restores are active.
