@@ -109,6 +109,10 @@ Use `db.stats()`, `db.flush()` and `db.compact()` for diagnostics and maintenanc
 
 The repository includes veltara_db_generator, veltara_db_migrate_sqlite and veltara_db_migrate_hive. Use local path dependencies during preview. Importers copy a stable snapshot into a separate namespace. Verify results before switching application reads.
 
+## Secure-storage upgrades
+
+The vault supports flutter_secure_storage 10.3.4 and compatible 11.x releases. Android hosts using 11.x require API 24 or newer. If the host app used older plugin defaults, follow the [plugin migration instructions](https://pub.dev/packages/flutter_secure_storage/changelog#1100) before updating. Confirm access to existing keys on a test device. Keep a recovery path independent of the device. Android vault operations disable automatic reset on error.
+
 ## License
 
 MIT. See the bundled `LICENSE` file.

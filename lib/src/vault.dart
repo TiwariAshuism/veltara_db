@@ -4,7 +4,12 @@ part of '../veltara_db.dart';
 class Vault {
   final Veltara _db;
   final FlutterSecureStorage _keys;
-  Vault._(this._db, [this._keys = const FlutterSecureStorage()]);
+  Vault._(
+    this._db, [
+    this._keys = const FlutterSecureStorage(
+      aOptions: AndroidOptions(resetOnError: false),
+    ),
+  ]);
 
   /// Explicitly select the login keychain in a macOS host.
   /// Keep the same choice across launches. There is no automatic fallback.
