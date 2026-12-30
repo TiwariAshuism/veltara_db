@@ -42,6 +42,7 @@ class Veltara {
   final SendPort _port;
   final SendPort _registration;
   final SendPort? _transaction;
+  final bool _loginKeychain;
   int _pending = 0;
 
   /// Resolved path containing the active log, manifest and attachments.
@@ -55,12 +56,16 @@ class Veltara {
     this.directory,
     this.cacheBytes,
     this._adapters,
-    this._registration, [
+    this._registration,
+    this._loginKeychain, [
     this._transaction,
   ]);
 
   /// Open a named database below root or the app support directory. Register each model type once. A second open of the same path fails.
+  /// Set [useMacOsLoginKeychain] on every open to use the macOS login
+  /// keychain for both the vault and encrypted adapter fields.
   static Future<Veltara> open({
+    bool useMacOsLoginKeychain = false,
     required String name,
     Directory? root,
     Durability durability = Durability.durable,
@@ -68,6 +73,9 @@ class Veltara {
     int bufferBytes = 8 << 20,
     List<Adapter> adapters = const [],
   }) async {
+    if (useMacOsLoginKeychain && !Platform.isMacOS) {
+      throw UnsupportedError('The login keychain requires macOS');
+    }
     if (!RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(name) || cacheBytes < 0) {
       throw ArgumentError('Invalid name or cache budget');
     }
@@ -95,7 +103,14 @@ class Veltara {
       ), onError: ready.sendPort);
       final result = await ready.first.timeout(const Duration(seconds: 20));
       if (result is! SendPort) throw StateError('$result');
-      return Veltara._(result, path, cacheBytes, adapters, ready.sendPort);
+      return Veltara._(
+        result,
+        path,
+        cacheBytes,
+        adapters,
+        ready.sendPort,
+        useMacOsLoginKeychain,
+      );
     } catch (_) {
       worker?.kill(priority: Isolate.immediate);
       if (IsolateNameServer.lookupPortByName(tag) == ready.sendPort) {
@@ -162,7 +177,8 @@ class Veltara {
   Files get media => files;
 
   /// Encrypted strings backed by device-local secure storage.
-  Vault get vault => Vault._(this);
+  Vault get vault =>
+      _loginKeychain ? Vault._(this).useMacOsLoginKeychain() : Vault._(this);
 
   /// Select the registered adapter for T. Missing or ambiguous types throw.
   Collection<T> collection<T>() =>
@@ -178,6 +194,7 @@ class Veltara {
       cacheBytes,
       _adapters,
       _registration,
+      _loginKeychain,
       token.sendPort,
     );
     try {

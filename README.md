@@ -97,7 +97,7 @@ await db.vault.put('token', token);
 
 Use `db.blobs.put` for small byte arrays and `db.blobs.putStream` with `db.blobs.read` for large objects. Use `db.media` or `db.files` for large streams. These share content-addressed files and support exclusive end offsets. Files are plaintext. Deleting a reference does not securely erase bytes. Cache entries expire on read and eviction runs on writes.
 
-The vault encrypts strings using AES-GCM and stores keys through flutter_secure_storage. Configure platform credentials before use. The macOS default needs appropriate signing and Keychain entitlements. A macOS host can explicitly select `db.vault.useMacOsLoginKeychain()`. Use the same choice on every open. Set `Adapter.encrypted` for selected JSON fields. Unselected fields, IDs and attachments are plaintext. Vault keys remain device-local and are excluded from snapshots. Rotation and key cleanup require further testing.
+The vault encrypts strings using AES-GCM and stores keys through flutter_secure_storage. Configure platform credentials before use. The macOS default needs appropriate signing and Keychain entitlements. To use the login keychain for both the vault and encrypted adapter fields, pass `useMacOsLoginKeychain: true` to `Veltara.open` on macOS only. The per-vault option `db.vault.useMacOsLoginKeychain()` applies only to that vault instance. Use the same choice on every open. Set `Adapter.encrypted` for selected JSON fields. Unselected fields, IDs and attachments are plaintext. Vault keys remain device-local and are excluded from snapshots. Rotation and key cleanup require further testing.
 
 ## Backup and diagnostics
 

@@ -25,6 +25,33 @@ void main() {
       await second.close();
     }
   });
+  testWidgets('encrypted model survives an atomic write and reopen', (tester) async {
+    final adapter = Adapter<Document>(
+      'private', (v) => v['id'] as String, (v) => v, (v) => v,
+      encrypted: {'secret'},
+    );
+    Future<Veltara> open() => Veltara.open(
+      name: '${name}_fields',
+      useMacOsLoginKeychain: Platform.isMacOS,
+      adapters: [adapter],
+    );
+    final db = await open();
+    try {
+      await db.atomic((tx) => tx.collection<Document>().put({
+        'id': 'one', 'secret': 'test-only',
+      }));
+      await db.compact();
+    } finally {
+      await db.close();
+    }
+    final reopened = await open();
+    try {
+      final value = await reopened.collection<Document>().get('one');
+      expect(value?['secret'], 'test-only');
+    } finally {
+      await reopened.close();
+    }
+  });
   testWidgets('native vault and rotation', (tester) async {
     final db = await Veltara.open(name: name);
     try {
