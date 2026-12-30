@@ -12,6 +12,43 @@ void main() {
   tearDown(() {
     d.deleteSync(recursive: true);
   });
+
+  test('mixed frame lengths across sparse seeks, deletes and reopen', () async {
+    final rows = <String, Uint8List>{
+      for (var i = 0; i < 1024; i++)
+        'k${i.toString().padLeft(4, '0')}': Uint8List(i == 500 ? 20000 : i % 91)
+          ..fillRange(0, i == 500 ? 20000 : i % 91, i % 256),
+    };
+    var db = Engine(d.path);
+    addTearDown(() => db.close());
+    db.commit(rows);
+    await db.compact();
+    void verifyRows() {
+      for (final key in [
+        'k0000',
+        'k0500',
+        'k0501',
+        'k1023',
+        'k0001',
+        'k0500',
+        'k0499',
+      ]) {
+        expect(db.read(key), rows[key]);
+      }
+      expect(db.read('absent'), isNull);
+    }
+
+    verifyRows();
+    rows.remove('k0500');
+    rows['k0501'] = Uint8List(0);
+    db.commit({'k0500': null, 'k0501': rows['k0501']});
+    verifyRows();
+    await db.compact();
+    db.close();
+    db = Engine(d.path);
+    verifyRows();
+    db.verify();
+  });
   for (final target in ['MANIFEST', '1.wal', '1.sst']) {
     test('compaction preserves damaged $target and refuses writes', () async {
       final db = Engine(d.path, bufferBytes: 1);

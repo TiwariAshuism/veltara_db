@@ -44,19 +44,21 @@ void _scanRun(
 
 class _Table {
   final RandomAccessFile input;
+  late final bool _smallFrames;
   final offsets = <String, int>{};
   _Table(File file, int generation) : input = file.openSync() {
     try {
       _scanRun(input, generation, (key, _, offset) {
         offsets[key] = offset;
       });
+      _smallFrames = input.lengthSync() <= 256 * offsets.length;
     } catch (_) {
       input.closeSync();
       rethrow;
     }
   }
-  // Read ahead only after observing locality. Sparse point reads keep
-  // using exact frame lengths. The underlying run is immutable.
+  // Fetch a small frame in one read on scattered seeks. Nearby seeks
+  // use the larger window. The decoder reads any remainder on demand.
   late final _window = ReplayReader(input, blockSize: 16384);
   int _previous = -16384;
   Uint8List? read(String key) {
@@ -66,8 +68,8 @@ class _Table {
     _previous = offset;
     if (!_window.seekBuffered(offset)) {
       input.setPositionSync(offset);
-      _window.reset(offset);
-      if (!near) return readFrame(input)!.$2[key]!;
+      _window.reset(offset, prefetch: !near && _smallFrames ? 256 : 0);
+      if (!near && !_smallFrames) return readFrame(input)!.$2[key]!;
     }
     return decodeFrame(_window.take)!.$2[key]!;
   }

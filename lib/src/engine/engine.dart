@@ -131,6 +131,7 @@ class Engine {
   }
 
   Uint8List? read(String key) {
+    if (_table != null && _buffer.isEmpty) return _table!.read(key);
     final value = _buffer[key];
     if (value != null || _table == null) return value;
     return _buffer.containsKey(key) ? null : _table!.read(key);

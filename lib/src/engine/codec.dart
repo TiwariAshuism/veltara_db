@@ -90,8 +90,8 @@ class ReplayReader {
     return true;
   }
 
-  void reset(int offset) {
-    _chunk = Uint8List(0);
+  void reset(int offset, {int prefetch = 0}) {
+    _chunk = prefetch == 0 ? Uint8List(0) : file.readSync(prefetch);
     _cursor = 0;
     position = offset;
   }
