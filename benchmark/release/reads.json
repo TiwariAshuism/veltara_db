@@ -1,0 +1,540 @@
+{
+  "baseline": "c18c55f",
+  "candidate": "9ac8fef",
+  "engine": [
+    {
+      "bytes": 64,
+      "batch": 7796,
+      "random": 26586,
+      "ordered": 8197,
+      "missing": 769,
+      "exe": "prepoint",
+      "pair": 0
+    },
+    {
+      "bytes": 64,
+      "batch": 7730,
+      "random": 19053,
+      "ordered": 6967,
+      "missing": 400,
+      "exe": "postpoint",
+      "pair": 0
+    },
+    {
+      "bytes": 64,
+      "batch": 7825,
+      "random": 19040,
+      "ordered": 7114,
+      "missing": 399,
+      "exe": "postpoint",
+      "pair": 1
+    },
+    {
+      "bytes": 64,
+      "batch": 7808,
+      "random": 26463,
+      "ordered": 8072,
+      "missing": 801,
+      "exe": "prepoint",
+      "pair": 1
+    },
+    {
+      "bytes": 64,
+      "batch": 7813,
+      "random": 26723,
+      "ordered": 8110,
+      "missing": 758,
+      "exe": "prepoint",
+      "pair": 2
+    },
+    {
+      "bytes": 64,
+      "batch": 7815,
+      "random": 19207,
+      "ordered": 7154,
+      "missing": 416,
+      "exe": "postpoint",
+      "pair": 2
+    },
+    {
+      "bytes": 64,
+      "batch": 7748,
+      "random": 19045,
+      "ordered": 7159,
+      "missing": 416,
+      "exe": "postpoint",
+      "pair": 3
+    },
+    {
+      "bytes": 64,
+      "batch": 8015,
+      "random": 26462,
+      "ordered": 8073,
+      "missing": 786,
+      "exe": "prepoint",
+      "pair": 3
+    },
+    {
+      "bytes": 64,
+      "batch": 7785,
+      "random": 26373,
+      "ordered": 8208,
+      "missing": 767,
+      "exe": "prepoint",
+      "pair": 4
+    },
+    {
+      "bytes": 64,
+      "batch": 7844,
+      "random": 18975,
+      "ordered": 7282,
+      "missing": 421,
+      "exe": "postpoint",
+      "pair": 4
+    },
+    {
+      "bytes": 64,
+      "batch": 7773,
+      "random": 20036,
+      "ordered": 7241,
+      "missing": 441,
+      "exe": "postpoint",
+      "pair": 5
+    },
+    {
+      "bytes": 64,
+      "batch": 7813,
+      "random": 26227,
+      "ordered": 8236,
+      "missing": 753,
+      "exe": "prepoint",
+      "pair": 5
+    },
+    {
+      "bytes": 64,
+      "batch": 7917,
+      "random": 26563,
+      "ordered": 8074,
+      "missing": 732,
+      "exe": "prepoint",
+      "pair": 6
+    },
+    {
+      "bytes": 64,
+      "batch": 7857,
+      "random": 20282,
+      "ordered": 7548,
+      "missing": 422,
+      "exe": "postpoint",
+      "pair": 6
+    },
+    {
+      "bytes": 64,
+      "batch": 7913,
+      "random": 19783,
+      "ordered": 7326,
+      "missing": 400,
+      "exe": "postpoint",
+      "pair": 7
+    },
+    {
+      "bytes": 64,
+      "batch": 7878,
+      "random": 27628,
+      "ordered": 8184,
+      "missing": 744,
+      "exe": "prepoint",
+      "pair": 7
+    },
+    {
+      "bytes": 64,
+      "batch": 7797,
+      "random": 26371,
+      "ordered": 8060,
+      "missing": 767,
+      "exe": "prepoint",
+      "pair": 8
+    },
+    {
+      "bytes": 64,
+      "batch": 7938,
+      "random": 19209,
+      "ordered": 7227,
+      "missing": 406,
+      "exe": "postpoint",
+      "pair": 8
+    },
+    {
+      "bytes": 64,
+      "batch": 7778,
+      "random": 19283,
+      "ordered": 7145,
+      "missing": 407,
+      "exe": "postpoint",
+      "pair": 9
+    },
+    {
+      "bytes": 64,
+      "batch": 7921,
+      "random": 26515,
+      "ordered": 8070,
+      "missing": 777,
+      "exe": "prepoint",
+      "pair": 9
+    },
+    {
+      "bytes": 64,
+      "batch": 7839,
+      "random": 26777,
+      "ordered": 8131,
+      "missing": 746,
+      "exe": "prepoint",
+      "pair": 10
+    },
+    {
+      "bytes": 64,
+      "batch": 8196,
+      "random": 19218,
+      "ordered": 7105,
+      "missing": 414,
+      "exe": "postpoint",
+      "pair": 10
+    },
+    {
+      "bytes": 64,
+      "batch": 7952,
+      "random": 19289,
+      "ordered": 7104,
+      "missing": 413,
+      "exe": "postpoint",
+      "pair": 11
+    },
+    {
+      "bytes": 64,
+      "batch": 7921,
+      "random": 28578,
+      "ordered": 8698,
+      "missing": 817,
+      "exe": "prepoint",
+      "pair": 11
+    },
+    {
+      "bytes": 4096,
+      "batch": 158716,
+      "random": 191981,
+      "ordered": 171846,
+      "missing": 866,
+      "exe": "prepoint",
+      "pair": 0
+    },
+    {
+      "bytes": 4096,
+      "batch": 159538,
+      "random": 182492,
+      "ordered": 171647,
+      "missing": 517,
+      "exe": "postpoint",
+      "pair": 0
+    },
+    {
+      "bytes": 4096,
+      "batch": 155863,
+      "random": 171751,
+      "ordered": 158993,
+      "missing": 456,
+      "exe": "postpoint",
+      "pair": 1
+    },
+    {
+      "bytes": 4096,
+      "batch": 154063,
+      "random": 173249,
+      "ordered": 157503,
+      "missing": 830,
+      "exe": "prepoint",
+      "pair": 1
+    },
+    {
+      "bytes": 4096,
+      "batch": 154514,
+      "random": 171753,
+      "ordered": 156042,
+      "missing": 818,
+      "exe": "prepoint",
+      "pair": 2
+    },
+    {
+      "bytes": 4096,
+      "batch": 155521,
+      "random": 172776,
+      "ordered": 156915,
+      "missing": 475,
+      "exe": "postpoint",
+      "pair": 2
+    },
+    {
+      "bytes": 4096,
+      "batch": 154466,
+      "random": 172527,
+      "ordered": 156333,
+      "missing": 458,
+      "exe": "postpoint",
+      "pair": 3
+    },
+    {
+      "bytes": 4096,
+      "batch": 155203,
+      "random": 172983,
+      "ordered": 157785,
+      "missing": 801,
+      "exe": "prepoint",
+      "pair": 3
+    },
+    {
+      "bytes": 4096,
+      "batch": 156865,
+      "random": 175109,
+      "ordered": 158264,
+      "missing": 819,
+      "exe": "prepoint",
+      "pair": 4
+    },
+    {
+      "bytes": 4096,
+      "batch": 155119,
+      "random": 172142,
+      "ordered": 156781,
+      "missing": 463,
+      "exe": "postpoint",
+      "pair": 4
+    },
+    {
+      "bytes": 4096,
+      "batch": 157011,
+      "random": 172482,
+      "ordered": 156860,
+      "missing": 479,
+      "exe": "postpoint",
+      "pair": 5
+    },
+    {
+      "bytes": 4096,
+      "batch": 154901,
+      "random": 172344,
+      "ordered": 156757,
+      "missing": 797,
+      "exe": "prepoint",
+      "pair": 5
+    },
+    {
+      "bytes": 4096,
+      "batch": 153783,
+      "random": 172868,
+      "ordered": 157030,
+      "missing": 813,
+      "exe": "prepoint",
+      "pair": 6
+    },
+    {
+      "bytes": 4096,
+      "batch": 154792,
+      "random": 174846,
+      "ordered": 162811,
+      "missing": 509,
+      "exe": "postpoint",
+      "pair": 6
+    },
+    {
+      "bytes": 4096,
+      "batch": 154467,
+      "random": 172368,
+      "ordered": 156909,
+      "missing": 474,
+      "exe": "postpoint",
+      "pair": 7
+    },
+    {
+      "bytes": 4096,
+      "batch": 154429,
+      "random": 176195,
+      "ordered": 156700,
+      "missing": 812,
+      "exe": "prepoint",
+      "pair": 7
+    },
+    {
+      "bytes": 4096,
+      "batch": 155245,
+      "random": 173567,
+      "ordered": 156456,
+      "missing": 826,
+      "exe": "prepoint",
+      "pair": 8
+    },
+    {
+      "bytes": 4096,
+      "batch": 155251,
+      "random": 172429,
+      "ordered": 156508,
+      "missing": 456,
+      "exe": "postpoint",
+      "pair": 8
+    },
+    {
+      "bytes": 4096,
+      "batch": 154480,
+      "random": 172282,
+      "ordered": 156343,
+      "missing": 473,
+      "exe": "postpoint",
+      "pair": 9
+    },
+    {
+      "bytes": 4096,
+      "batch": 154309,
+      "random": 172329,
+      "ordered": 156581,
+      "missing": 828,
+      "exe": "prepoint",
+      "pair": 9
+    },
+    {
+      "bytes": 4096,
+      "batch": 155107,
+      "random": 172984,
+      "ordered": 161617,
+      "missing": 861,
+      "exe": "prepoint",
+      "pair": 10
+    },
+    {
+      "bytes": 4096,
+      "batch": 156295,
+      "random": 172096,
+      "ordered": 162882,
+      "missing": 490,
+      "exe": "postpoint",
+      "pair": 10
+    },
+    {
+      "bytes": 4096,
+      "batch": 154522,
+      "random": 172316,
+      "ordered": 157257,
+      "missing": 457,
+      "exe": "postpoint",
+      "pair": 11
+    },
+    {
+      "bytes": 4096,
+      "batch": 154709,
+      "random": 172152,
+      "ordered": 156549,
+      "missing": 800,
+      "exe": "prepoint",
+      "pair": 11
+    }
+  ],
+  "client": [
+    {
+      "pass": 0,
+      "mode": "durable",
+      "write": 540763,
+      "read": 404208,
+      "reset": 11413,
+      "batch": 13712,
+      "bulkRead": 4743,
+      "queries": 53271
+    },
+    {
+      "pass": 0,
+      "mode": "buffered",
+      "write": 376782,
+      "read": 396049,
+      "reset": 3976,
+      "batch": 11005,
+      "bulkRead": 3790,
+      "queries": 47876
+    },
+    {
+      "pass": 1,
+      "mode": "buffered",
+      "write": 364915,
+      "read": 396814,
+      "reset": 4218,
+      "batch": 7869,
+      "bulkRead": 3750,
+      "queries": 43114
+    },
+    {
+      "pass": 1,
+      "mode": "durable",
+      "write": 440016,
+      "read": 393881,
+      "reset": 3958,
+      "batch": 8013,
+      "bulkRead": 3567,
+      "queries": 43135
+    },
+    {
+      "pass": 2,
+      "mode": "durable",
+      "write": 442438,
+      "read": 393645,
+      "reset": 4158,
+      "batch": 8641,
+      "bulkRead": 3646,
+      "queries": 42796
+    },
+    {
+      "pass": 2,
+      "mode": "buffered",
+      "write": 359755,
+      "read": 394495,
+      "reset": 3715,
+      "batch": 8230,
+      "bulkRead": 3634,
+      "queries": 42239
+    },
+    {
+      "pass": 3,
+      "mode": "buffered",
+      "write": 356991,
+      "read": 406065,
+      "reset": 3981,
+      "batch": 8253,
+      "bulkRead": 3608,
+      "queries": 41356
+    },
+    {
+      "pass": 3,
+      "mode": "durable",
+      "write": 431312,
+      "read": 391255,
+      "reset": 3964,
+      "batch": 9855,
+      "bulkRead": 3898,
+      "queries": 42020
+    },
+    {
+      "pass": 4,
+      "mode": "durable",
+      "write": 439270,
+      "read": 394306,
+      "reset": 4630,
+      "batch": 8505,
+      "bulkRead": 3656,
+      "queries": 41017
+    },
+    {
+      "pass": 4,
+      "mode": "buffered",
+      "write": 356823,
+      "read": 394811,
+      "reset": 3790,
+      "batch": 7981,
+      "bulkRead": 3590,
+      "queries": 41678
+    }
+  ]
+}

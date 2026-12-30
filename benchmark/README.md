@@ -22,3 +22,19 @@ The M3 Pro AOT sample in release/churn.jsonl measured 377 merges and 3.56 logica
 ## First read during automatic compaction
 
 Run `flutter test --no-pub -r expanded benchmark/rollover_test.dart`. Each of 15 passes writes 4,000 values with a 1 MiB buffer, times a checked point read and waits for flush. On the M3 Pro debug host the median first read measured 23.327 ms before and 0.563 ms with reads enabled during worker execution. Median elapsed time through flush was 23.465 ms and 23.174 ms respectively. Queued writes still wait for installation.
+
+## Sorted-table lookups and Flutter API workloads
+
+[Raw samples](release/reads.json) use microseconds. Run from the repository root after `flutter pub get`.
+
+~~~sh
+flutter test --no-pub -r expanded benchmark/workloads_test.dart
+mkdir -p build
+dart compile exe benchmark/point.dart -o build/point
+build/point 64
+build/point 4096
+~~~
+
+The Flutter debug test alternates modes across five passes. Keys are decimal strings, values are integers. The test writes individually, reads, resets, writes one batch and bulk reads. It then adds 10,000 indexed documents, compacts and checks 1,000 equality lookups. Each mode starts in a fresh directory. The first read phase precedes compaction.
+
+For the AOT comparison, use independent checkouts at c18c55f and 9ac8fef. Copy benchmark/point.dart from the latter into the former before compiling. Build one executable per checkout. For each payload size run 12 pairs, alternating which executable starts first. The JSON identifies the baseline as prepoint and the candidate as postpoint. Each process commits a batch, compacts and checks shuffled hits, sorted hits and absent keys in that order. Batch construction, compaction and final verification are outside lookup timings. No file cache eviction is requested. Use the median per executable and size.

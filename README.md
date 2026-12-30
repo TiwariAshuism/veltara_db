@@ -2,9 +2,11 @@
 
 Veltara DB is an embedded Flutter database with an independent Dart storage engine. Use one database handle for typed records, JSON, preferences, attachments, expiring cache entries and encrypted strings. Commit changes across these stores together.
 
-**Development preview.** Native smoke tests have run on an Android emulator, macOS, Linux ARM64 and a [Windows CI runner](https://github.com/TiwariAshuism/veltara_db/actions/runs/52584490229). iOS has a simulator build check only. The storage format and public API may change. Keep an independent backup of important data.
+**Development preview.** Native smoke tests have run on an Android emulator, macOS, Linux ARM64 and a [Windows CI runner](https://github.com/TiwariAshuism/veltara_db/actions/runs/52678406299). iOS has a simulator build check only. The storage format and public API may change. Keep an independent backup of important data.
 
 Use a new database name. The previous preview format is incompatible. Keep the original available for export.
+
+[Quick start](#try-it-locally) · [Collections](#collections-and-indexes) · [Architecture](#architecture) · [Performance](#performance)
 
 ## Try it locally
 
@@ -104,6 +106,75 @@ The vault encrypts strings using AES-GCM and stores keys through flutter_secure_
 Call `await db.saveSnapshot(directory, encryptionKey: key)` with a fresh private directory and a securely stored 32-byte Uint8List. Omit the key only for plaintext snapshots. Snapshot creation stages plaintext in the parent directory. Restore into a new name with `await restoreSnapshot(directory, root: root, name: 'restored', encryptionKey: key)`. Verify with `db.verifyIntegrity()`. Use `db.exportJson(file)` for a limited export of preferences, documents and collections.
 
 Use `db.stats()`, `db.flush()` and `db.compact()` for diagnostics and maintenance. Watches poll and can coalesce changes. The package includes `doc/public-api.md`, `doc/storage-format.md` and `doc/testing.md`.
+
+## Architecture
+
+Veltara uses a log-structured merge tree with one mutable, sorted memory table and one immutable sorted file per active generation. A dedicated Dart isolate owns each open database. SQLite and Hive are optional import sources.
+
+### High-level architecture
+
+~~~text
+Flutter app and client isolates
+  │  Stores, typed adapters, queries and change streams
+  ▼
+Database isolate
+  ├── Transaction view and query planner
+  ├── Secondary indexes, range lookups and cache expiry
+  └── Storage engine
+        ├── Memory table and write-ahead log (WAL)
+        ├── Sorted table (SST) and exact key offsets
+        └── Manifest identifying the active generation
+                ▲
+        Compaction worker builds the next sorted table
+~~~
+
+### Data flow
+
+| Operation | How it works |
+|---|---|
+| Write | Stage records and index updates together. Append a checksummed transaction to the WAL, flush in durable mode, then update memory and notify watchers. |
+| Read | Check staged changes and the memory table first. A deletion marker hides an older value. An exact offset lookup rules out missing keys without reading the sorted file. |
+| Query | Use a matching equality or compound index, an eligible range lookup or a scan. Inspect the plan with `await query.explain()`. |
+| Compact | A worker merges committed updates with the previous sorted table. The owner validates the new table and replaces the manifest. Eligible reads can continue during the build. Writes wait. |
+| Reopen | Validate the sorted file, rebuild offsets and replay the WAL. Preserve a copy before trimming a recoverable incomplete tail. Invalid checksums stop recovery. |
+
+The offset map uses memory proportional to the number of keys. A Bloom filter would duplicate its missing-key check. Large databases also pay for the full sorted-table scan at open and for rewriting live records during compaction.
+
+## Performance
+
+### Flutter API
+
+Median elapsed milliseconds across five runs per mode on an Apple M3 Pro, macOS, Flutter 3.47.4 and Dart 3.13.3. Each run starts with a fresh database. These Flutter debug tests include isolate communication. They are useful for comparing API calls on this machine. Profile a release build on your target device before choosing a durability policy.
+
+| Workload | Durable (default) | Buffered |
+|---|---:|---:|
+| 10,000 individual writes | 440.02 ms | 359.75 ms |
+| 10,000 individual reads | 393.88 ms | 396.05 ms |
+| One `putAll` of 10,000 values | 8.64 ms | 8.23 ms |
+| One `getAll` of 10,000 keys | 3.66 ms | 3.63 ms |
+| 1,000 indexed equality queries over 10,000 rows | 42.80 ms | 42.24 ms |
+| Reset a store containing 10,000 keys | 4.16 ms | 3.98 ms |
+
+Use `putAll` and `getAll` to reduce isolate round trips. Each write batch shares a commit. Buffered writes can be lost on a crash. Reset visits keys and records deletions, so its cost grows with the database.
+
+### Sorted-table reads
+
+The engine skips the memory table when it is empty. On a scattered lookup in a table averaging at most 256 bytes per frame, it fetches up to 256 bytes together to avoid separate header and payload reads. Larger frames are completed on demand. Nearby reads reuse a 16 KiB window.
+
+Median time for 10,000 direct engine lookups after compaction, across 12 alternating pairs of Dart AOT runs on the same Mac. These tests exclude Flutter and isolate messaging. File caches were not cleared.
+
+| Lookup | Before (`c18c55f`) | After (`9ac8fef`) |
+|---|---:|---:|
+| Scattered, 64-byte values | 26.539 ms | 19.213 ms |
+| Ordered, 64-byte values | 8.120 ms | 7.157 ms |
+| Missing keys, 64-byte values | 0.767 ms | 0.413 ms |
+| Scattered, 4,096-byte values | 172.983 ms | 172.399 ms |
+| Ordered, 4,096-byte values | 156.893 ms | 156.912 ms |
+| Missing keys, 4,096-byte values | 0.819 ms | 0.473 ms |
+
+Scattered reads took 27.6% less time for 64-byte values. The difference was under 1% for 4 KiB values. These numbers describe the tested workloads only.
+
+[Benchmark instructions](https://github.com/TiwariAshuism/veltara_db/tree/main/benchmark) · [Source repository](https://github.com/TiwariAshuism/veltara_db)
 
 ## Optional packages
 
