@@ -64,6 +64,25 @@ void main() {
       }
     });
   }
+  test('impossible partial WAL suffixes are preserved without truncation', () {
+    final db = Engine(d.path)..commit({'a': data});
+    db.close();
+    final file = File('${d.path}/0.wal');
+    final valid = file.readAsBytesSync();
+    final next = frame(2, {'b': data});
+    for (final suffix in [
+      [0],
+      next.sublist(0, 5)..[4] = 255,
+      next.sublist(0, 17)..[16] ^= 1,
+      frame(3, {'b': data}).sublist(0, 16),
+      frame(3, {'b': data}).sublist(0, 21),
+    ]) {
+      final damaged = [...valid, ...suffix];
+      file.writeAsBytesSync(damaged);
+      expect(() => Engine(d.path), throwsFormatException);
+      expect(file.readAsBytesSync(), damaged);
+    }
+  });
   test('all partial final frames are uncommitted', () {
     final bytes = frame(2, {'a': null, 'b': data});
     final db = Engine(d.path)..commit({'a': data});

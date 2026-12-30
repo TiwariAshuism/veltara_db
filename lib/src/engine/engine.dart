@@ -87,11 +87,12 @@ class Engine {
       var valid = 0;
       try {
         while (true) {
-          final record = decodeFrame(replay.take, allowTail: true);
+          final record = decodeFrame(
+            replay.take,
+            allowTail: true,
+            expectedSequence: _sequence + 1,
+          );
           if (record == null) break;
-          if (record.$1 != _sequence + 1) {
-            throw const FormatException('Commit gap');
-          }
           _apply(record.$2);
           _sequence = record.$1;
           valid = replay.position;

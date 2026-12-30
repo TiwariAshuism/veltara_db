@@ -123,12 +123,27 @@ class ReplayReader {
 (int, Changes)? decodeFrame(
   Uint8List Function(int) take, {
   bool allowTail = false,
+  int? expectedSequence,
 }) {
   final header = take(20);
   if (header.isEmpty) return null;
   if (header.length < 20) {
-    if (allowTail) return null;
-    throw const FormatException('Incomplete header');
+    if (!allowTail) throw const FormatException('Incomplete header');
+    // Only truncate a prefix that could belong to the next commit.
+    final prefix = Uint8List(20)..setAll(0, header);
+    final fields = ByteData.sublistView(prefix);
+    if (fields.getUint32(4) > maxFrame) {
+      throw const FormatException('Invalid partial frame size');
+    }
+    fields.setUint32(0, _magic);
+    if (expectedSequence != null) fields.setUint64(8, expectedSequence);
+    fields.setUint32(16, checksum(Uint8List.sublistView(prefix, 0, 16)));
+    for (var i = 0; i < header.length; i++) {
+      if (prefix[i] != header[i]) {
+        throw const FormatException('Invalid partial frame header');
+      }
+    }
+    return null;
   }
   final h = ByteData.sublistView(header);
   final size = h.getUint32(4);
@@ -136,6 +151,9 @@ class ReplayReader {
       size > maxFrame ||
       h.getUint32(16) != checksum(Uint8List.sublistView(header, 0, 16))) {
     throw const FormatException('Unsupported or corrupt frame header');
+  }
+  if (expectedSequence != null && h.getUint64(8) != expectedSequence) {
+    throw const FormatException('Commit gap');
   }
   final body = take(size + 8);
   if (body.length != size + 8) {
