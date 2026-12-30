@@ -59,7 +59,11 @@ class Files {
     }
     if (row == null) throw StateError('Missing file');
     RangeError.checkValidRange(start, end, row['size'] as int);
-    yield* _blob(_db.directory, row['digest'] as String).openRead(start, end);
+    final file = _blob(_db.directory, row['digest'] as String);
+    if (await file.length() != row['size']) {
+      throw StateError('Damaged file length');
+    }
+    yield* file.openRead(start, end);
   }
 
   /// Remove the reference without erasing shared content.

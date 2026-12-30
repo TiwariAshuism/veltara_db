@@ -260,9 +260,11 @@ class Veltara {
   /// Check committed frames, sorted records and referenced file hashes.
   Future<void> verifyIntegrity() async {
     await _read(_Cmd.verify);
+    final verified = <String>{};
     for (final r in await _read(_Cmd.scan, ['files'])) {
       if (r['v'] is Document) {
-        await files._verify((r['v'] as Document)['digest'] as String);
+        final hash = (r['v'] as Document)['digest'] as String;
+        if (verified.add(hash)) await files._verify(hash);
       }
     }
   }

@@ -88,10 +88,11 @@ Future<void> _pack(Directory raw, Directory packed, Uint8List? key) async {
     } finally {
       await reader.close();
     }
-    manifest[name] = [
-      count,
-      (await sha256.bind(input.openRead()).first).toString(),
-    ];
+    final digest = (await sha256.bind(input.openRead()).first).toString();
+    if (name != 'records.vlt' && digest != name) {
+      throw StateError('Damaged attachment $name');
+    }
+    manifest[name] = [count, digest];
   }
   await File(p.join(packed.path, 'manifest')).writeAsBytes(
     await _transform(utf8.encode(jsonEncode(manifest)), key, 'manifest'),
@@ -174,6 +175,9 @@ Future<void> restoreSnapshot(
         if (manifest[hash]?[1] != hash) throw StateError('Bad attachment');
         final blob = _blob(restored.path, hash);
         if (!blob.existsSync()) await _blob(stage.path, hash).rename(blob.path);
+        if (await blob.length() != ref['size']) {
+          throw StateError('Bad attachment size');
+        }
       }
     } finally {
       engine.close();
@@ -203,7 +207,11 @@ void _snapshot(Engine engine, String dest) {
     final ref = view.value('files', id);
     if (ref is Uint8List) continue;
     final hash = ref['digest'] as String;
+    final source = _blob(engine.path, hash);
     final out = File(p.join(p.dirname(dest), hash));
-    if (!out.existsSync()) _blob(engine.path, hash).copySync(out.path);
+    if (!out.existsSync()) source.copySync(out.path);
+    if (out.lengthSync() != ref['size']) {
+      throw StateError('Bad attachment size');
+    }
   }
 }
