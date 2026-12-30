@@ -11,6 +11,20 @@ class ImportSnapshot {
   /// Resume an earlier import with the original file and digest.
   const ImportSnapshot(this.file, this.digest);
 
+  // JSON otherwise silently converts byte buffers into ordinary lists.
+  static void _checkValue(Object? value, Set<Object> parents) {
+    if (value is Uint8List) {
+      throw ArgumentError('Convert binary values to portable JSON explicitly');
+    }
+    if (value is! Map && value is! List) return;
+    if (!parents.add(value!)) throw ArgumentError('Cyclic snapshot value');
+    final children = value is Map ? value.values : value as List;
+    for (final child in children) {
+      _checkValue(child, parents);
+    }
+    parents.remove(value);
+  }
+
   /// Capture a stable ordered source into a fresh file. Keep writers paused or use a source transaction.
   static Future<ImportSnapshot> capture(
     File target,
@@ -20,12 +34,9 @@ class ImportSnapshot {
     try {
       final out = await target.open(mode: FileMode.write);
       try {
+        final parents = Set<Object>.identity();
         await for (final (key, value) in records) {
-          if (value is Uint8List) {
-            throw ArgumentError(
-              'Convert binary values to portable JSON explicitly',
-            );
-          }
+          _checkValue(value, parents);
           await out.writeString('${jsonEncode([key, value])}\n');
         }
         await out.flush();

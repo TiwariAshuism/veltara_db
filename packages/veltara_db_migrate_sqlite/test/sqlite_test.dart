@@ -20,6 +20,24 @@ void main() {
         table: 'people',
         key: 'id',
       );
+      sql.execute(
+        "CREATE TABLE assets(id INTEGER PRIMARY KEY,data BLOB);INSERT INTO assets VALUES(1,x'00FF');",
+      );
+      final blobFile = File('${root.path}/assets');
+      await expectLater(
+        captureTable(file, blobFile, table: 'assets', key: 'id'),
+        throwsArgumentError,
+      );
+      expect(blobFile.existsSync(), isFalse);
+      final converted = await captureTable(
+        file,
+        blobFile,
+        table: 'assets',
+        key: 'id',
+        convert: (row) => {'bytes': List<int>.from(row['data'])},
+      );
+      expect(await converted.restore(db), 1);
+      expect((await converted.store(db).get('1'))['bytes'], [0, 255]);
       sql.execute('DELETE FROM people');
       await expectLater(
         snap.restore(
