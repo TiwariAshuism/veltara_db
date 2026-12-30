@@ -78,7 +78,8 @@ class _View {
   final _touches = <String, int>{};
   final _RangeDirectory? ranges;
   final _CacheIndex? cache;
-  _View(this.engine, [this.recent, this.ranges, this.cache]);
+  final _StringBloom? bloom;
+  _View(this.engine, [this.recent, this.ranges, this.cache, this.bloom]);
   Uint8List? read(String key) =>
       changes.containsKey(key) ? changes[key] : engine.read(key);
   Iterable<String> keys(String ns) sync* {

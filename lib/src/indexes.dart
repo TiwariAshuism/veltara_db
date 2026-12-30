@@ -38,6 +38,34 @@ bool _matches(dynamic a, String op, dynamic b) {
   };
 }
 
+// Only a complete scan may publish a filter. A different commit sequence
+// or a staged write bypasses it. Positive probes still check actual rows.
+class _StringBloom {
+  static const _bits = 1 << 17;
+  late final _data = Uint8List(_bits ~/ 8);
+  (int, String, String)? source;
+
+  void start() {
+    source = null;
+    _data.fillRange(0, _data.length, 0);
+  }
+
+  bool probe(String value, {bool insert = false}) {
+    final hash = value.hashCode;
+    final step = (hash >>> 13) | 1;
+    for (var i = 0; i < 6; i++) {
+      final bit = (hash + i * step) & (_bits - 1);
+      final mask = 1 << (bit & 7);
+      if (insert) {
+        _data[bit >>> 3] |= mask;
+      } else if ((_data[bit >>> 3] & mask) == 0) {
+        return false;
+      }
+    }
+    return true;
+  }
+}
+
 /// Retain one ordered directory per owner. Values point at the existing
 /// posting lists, so the directory never duplicates documents or row IDs.
 class _RangeDirectory {
@@ -225,6 +253,24 @@ extension _Indexes on _View {
         selected is List<String> && selected.length <= 1 ||
         selected == null && changes.isEmpty && order == null;
     final matches = <_Row>[];
+    (int, String, String)? building;
+    final filter = bloom;
+    if (selected == null &&
+        filter != null &&
+        changes.isEmpty &&
+        after == null &&
+        request['aggregate'] == null &&
+        filters.length == 1 &&
+        eq.length == 1 &&
+        eq.values.single is String) {
+      final source = (engine.sequence, ns, eq.keys.single);
+      if (filter.source == source) {
+        if (!filter.probe(eq.values.single as String)) return [];
+      } else {
+        filter.start();
+        building = source;
+      }
+    }
     late final best = SplayTreeSet<_Row>(compare);
 
     final agg = request['aggregate'] as String?;
@@ -233,6 +279,10 @@ extension _Indexes on _View {
     for (final id in selected ?? keys(ns)) {
       if (after != null && id.compareTo(after) <= 0) continue;
       final row = value(ns, id) as Document;
+      if (building != null) {
+        final token = row[building.$3];
+        if (token is String) filter!.probe(token, insert: true);
+      }
       if (filters.every((test) => _matches(row[test.$1], test.$2, test.$3))) {
         if (agg != null) {
           final v = row[request['field']];
@@ -249,7 +299,10 @@ extension _Indexes on _View {
           final item = <String, dynamic>{'k': id, 'v': row};
           if (ordered) {
             matches.add(item);
-            if (matches.length >= capacity) break;
+            if (matches.length >= capacity) {
+              building = null;
+              break;
+            }
           } else if (capacity > 0 &&
               (best.length < capacity || compare(item, best.last) < 0)) {
             best.add(item);
@@ -269,6 +322,7 @@ extension _Indexes on _View {
         },
       ];
     }
+    if (building != null) filter!.source = building;
     final page = (ordered ? matches : best)
         .skip(request['offset'] as int)
         .take(request['limit'] as int);

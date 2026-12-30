@@ -13,6 +13,7 @@ Future<void> _owner(
   Timer? timer;
   final cache = _CacheIndex();
   final ranges = _RangeDirectory();
+  final bloom = _StringBloom();
   final recency = <String, int>{};
   final notifications = _Notifications();
   final waiting = Queue<_Request>();
@@ -53,7 +54,7 @@ Future<void> _owner(
         final results = <_Rows>[];
         if (action == 'begin') {
           active = token;
-          transaction = _View(engine, recency, ranges, cache);
+          transaction = _View(engine, recency, ranges, cache, bloom);
           timer = Timer(const Duration(seconds: 15), () {
             inbox.sendPort.send(token);
           });
@@ -69,7 +70,8 @@ Future<void> _owner(
         } else if (action.startsWith('backup:')) {
           _snapshot(engine, action.substring(7));
         } else {
-          final view = transaction ?? _View(engine, recency, ranges, cache);
+          final view =
+              transaction ?? _View(engine, recency, ranges, cache, bloom);
           for (final op in ops) {
             final rows = view.run(op);
             if (op.$1 == _Cmd.get && op.$2.first == 'cache') {
