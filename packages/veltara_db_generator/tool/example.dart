@@ -7,7 +7,7 @@ void main() {
       model: 'User',
       partOf: 'user.dart',
       id: 'id',
-      fields: ['age'],
+      fieldTypes: {'age': 'int', 'id': 'String'},
     ),
   );
 }

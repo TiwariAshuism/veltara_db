@@ -20,7 +20,7 @@ A pass covers only the named scenario. The first-release gate remains open. Sour
 | Files and blobs | Files | 500 MiB stream, range, deduplication, inline/external backup and rollback | Pass. Orphan reclamation remains manual |
 | Recovery archives | Snapshots | encrypted round trip, wrong key rejected, restore only to a fresh target | Pass for tested cases |
 | Migration | ImportSnapshot | SQLite table, Hive box, changed source, interrupted copy, resume after reopen | Pass. Source-specific conversion is application code |
-| Release builds | Flutter host | Android emulator, Linux ARM64 and macOS ran native checks. iOS simulator build only | Windows pending. iOS runtime unverified |
+| Release builds | Flutter host | Android emulator, Linux ARM64 and macOS ran native checks. iOS simulator build only | Windows hosted runner passed native and credential tests in run 52584490229. iOS runtime unverified |
 
 ## Compatibility boundary
 
@@ -28,7 +28,7 @@ Use a fresh store and a registered adapter. API-level equivalence here covers th
 
 ## Open gates
 
-- Verify Windows, iOS runtime behavior and production signing. Check power interruption and filesystem ordering on actual devices.
+- Verify iOS runtime behavior and production signing. Check power interruption and filesystem ordering on actual devices.
 - The scale fixture measures two generations up to one million keys. Query page storage is bounded by offset plus limit, and expiry and eviction use ordered trees. Measure sustained write amplification, stalls and memory on target hardware before deployment.
 - Local callback evaluation, optional generation and prefixed keys have dedicated fixtures. Arbitrary model and callback equivalence remains unproven. API, storage and annotation compatibility are not implied. The explicit adapter API replaces build-time annotations. Encrypted adapter fields passed a mock-key test. Verify the signed host before using them.
 - Validate optional packages against hosted dependencies before publication.

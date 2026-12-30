@@ -4,6 +4,31 @@ import 'package:veltara_db/veltara_db.dart';
 import 'user.dart';
 
 void main() {
+  test('generated configuration validates and watches typed fields', () async {
+    final root = Directory.systemTemp.createTempSync();
+    addTearDown(() => root.deleteSync(recursive: true));
+    final db = await Veltara.open(
+      name: 'models',
+      root: root,
+      adapters: [
+        createUserAdapter(
+          rules: {'age': const FieldRule(required: true, min: 0)},
+          visibleTo: {
+            'age': {'staff'},
+          },
+        ),
+      ],
+    );
+    addTearDown(db.close);
+    final users = db.collection<User>();
+    await expectLater(users.put(const User('bad', -1)), throwsArgumentError);
+    await users.put(const User('alice', 23));
+    expect(await users.watchAge('alice').first, 23);
+    expect(await users.watchAge('unknown').first, isNull);
+    expect(await users.visible('alice', {}), {'id': 'alice'});
+    expect((await users.query().whereId('alice').find()).single.age, 23);
+  });
+
   test('generated and manual adapter share the same records', () async {
     final dir = await Directory.systemTemp.createTemp();
     final manual = Adapter<User>(

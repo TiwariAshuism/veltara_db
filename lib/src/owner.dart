@@ -6,6 +6,8 @@ Future<void> _owner((SendPort, String, Durability, int) args) async {
   final (ready, path, mode, budget) = args;
   final inbox = ReceivePort();
   Engine? handle;
+  Future<void>? rollover;
+  Object? failure;
   Timer? timer;
   final cache = _CacheIndex();
   final ranges = _RangeDirectory();
@@ -98,6 +100,20 @@ Future<void> _owner((SendPort, String, Durability, int) args) async {
       }
     }
 
+    Future<void> merge() async {
+      final clock = Stopwatch()..start();
+      try {
+        await engine.compact();
+        compaction = clock.elapsedMicroseconds;
+      } on FileSystemException {
+        // Retry on a later request. The log still owns the committed state.
+      } catch (e) {
+        failure = e;
+      } finally {
+        rollover = null;
+      }
+    }
+
     await for (final message in inbox) {
       if (message is (String, SendPort, String)) {
         final (op, port, ns) = message;
@@ -112,6 +128,24 @@ Future<void> _owner((SendPort, String, Durability, int) args) async {
         if (active == message) release();
       } else {
         final msg = message as _Request;
+        // A point read or query completes synchronously on the owner. The
+        // worker only reads frozen inputs. Never cross a queued write barrier.
+        final pending = rollover;
+        if (pending != null &&
+            (msg.$3 ||
+                msg.$4.isNotEmpty ||
+                msg.$5 != null ||
+                !msg.$2.every(
+                  (op) => op.$1 == _Cmd.get || op.$1 == _Cmd.query,
+                ))) {
+          await pending;
+        }
+        if (failure != null && msg.$4 != 'close') {
+          msg.$1.send(
+            'Automatic compaction failed. Reopen and verify. $failure',
+          );
+          continue;
+        }
         if (msg.$4 == 'close' && active == null) {
           handle = null;
           engine.close();
@@ -129,16 +163,11 @@ Future<void> _owner((SendPort, String, Durability, int) args) async {
       while (active == null && waiting.isNotEmpty) {
         await process(waiting.removeFirst());
       }
-      if (active == null && engine.needsCompaction) {
-        final clock = Stopwatch()..start();
-        try {
-          await engine.compact();
-          compaction = clock.elapsedMicroseconds;
-        } on FormatException {
-          // Engine rejects subsequent writes. Keep close and diagnostics available.
-        } on FileSystemException {
-          /* Committed WAL remains authoritative. */
-        }
+      if (active == null &&
+          rollover == null &&
+          failure == null &&
+          engine.needsCompaction) {
+        rollover = merge();
       }
     }
   } catch (e) {
@@ -150,6 +179,7 @@ Future<void> _owner((SendPort, String, Durability, int) args) async {
     if (IsolateNameServer.lookupPortByName('velt:$path') == ready) {
       IsolateNameServer.removePortNameMapping('velt:$path');
     }
+    await rollover;
     handle?.close();
   }
 }

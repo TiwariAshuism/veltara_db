@@ -2,7 +2,7 @@
 
 Veltara DB is an embedded Flutter database with an independent Dart storage engine. Use one database handle for typed records, JSON, preferences, attachments, expiring cache entries and encrypted strings. Commit changes across these stores together.
 
-**Development preview.** Native smoke tests have run on an Android emulator, macOS and Linux ARM64. iOS has a simulator build check only. Windows verification is pending. The storage format and public API may change. Keep an independent backup of important data.
+**Development preview.** Native smoke tests have run on an Android emulator, macOS, Linux ARM64 and a [Windows CI runner](https://github.com/TiwariAshuism/veltara_db/actions/runs/52584490229). iOS has a simulator build check only. The storage format and public API may change. Keep an independent backup of important data.
 
 Use a new database name. The previous preview format is incompatible. Keep the original available for export.
 

@@ -19,6 +19,33 @@ Future<void> writer(Veltara db, int worker) async {
 }
 
 void main() {
+  test('reads during rollover respect write and close ordering', () async {
+    final root = Directory.systemTemp.createTempSync();
+    addTearDown(() => root.deleteSync(recursive: true));
+    final db = await Veltara.open(name: 'order', root: root, bufferBytes: 4096);
+    try {
+      for (int revision = 0; revision < 12; revision++) {
+        await db.kv.putAll({for (int i = 0; i < 500; i++) '$i': revision});
+        final before = db.kv.get('0');
+        final write = db.kv.put('0', -1);
+        final after = db.kv.get('0');
+        expect(await before, revision);
+        await write;
+        expect(await after, -1);
+      }
+      await db.kv.putAll({for (int i = 0; i < 500; i++) '$i': 42});
+    } finally {
+      await db.close();
+    }
+    final next = await Veltara.open(name: 'order', root: root);
+    try {
+      expect(await next.kv.get('0'), 42);
+      await next.verifyIntegrity();
+    } finally {
+      await next.close();
+    }
+  });
+
   test(
     'concurrent batches across forced automatic compactions and repeated reopens',
     () async {

@@ -23,3 +23,5 @@ Set Adapter.encrypted to the field names to protect before serialization. Use aw
 Use `await people.insert((id) => Person(id, name), prefix: 'person-')` to generate an ID and insert atomically. The factory must retain the key. Existing model IDs continue to work with put.
 
 Use `query.evaluate((rows) => rows.where(predicate).toList()..sort(compare))` for custom callbacks. The callback runs locally on all matched, decoded models, including decrypted fields. Filter first and reserve this for bounded collections. A callback may also return an aggregate. Watch accepts orderBy, descending, offset and limit. Use stream map for application-specific transformations. A watch polls a page and may coalesce commits. Use changes for committed keys.
+
+Use `people.getAll(['a', 'b'])` for one keyed model snapshot. Missing IDs are omitted. Use `people.watch('a').map((person) => person?.age).distinct()` for a single field. The watch emits the initial value and emits null when the model disappears. Both paths use the registered adapter and decrypt protected fields on the caller. Do not log sensitive values.

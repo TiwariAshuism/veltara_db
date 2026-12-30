@@ -1,0 +1,4 @@
+{"durable":true,"bufferMiB":1,"records":2000000,"live":10000,"seconds":17.098726,"compactions":377,"batchP50Us":153,"batchP99Us":35844,"maxPauseUs":41874,"writtenBytes":912523150,"logicalAmplification":3.5645435546875,"peakRSS":90816512}
+{"durable":false,"bufferMiB":1,"records":2000000,"live":10000,"seconds":16.256264,"compactions":377,"batchP50Us":116,"batchP99Us":35624,"maxPauseUs":59058,"writtenBytes":912523150,"logicalAmplification":3.5645435546875,"peakRSS":90816512}
+{"durable":true,"bufferMiB":8,"records":2000000,"live":10000,"seconds":9.113727,"compactions":8,"batchP50Us":169,"batchP99Us":386,"maxPauseUs":191354,"writtenBytes":293769868,"logicalAmplification":1.147538546875,"peakRSS":97927168}
+{"durable":false,"bufferMiB":8,"records":2000000,"live":10000,"seconds":8.351743,"compactions":8,"batchP50Us":132,"batchP99Us":334,"maxPauseUs":185982,"writtenBytes":293769868,"logicalAmplification":1.147538546875,"peakRSS":97927168}

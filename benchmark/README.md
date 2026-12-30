@@ -12,3 +12,13 @@ Use the median of three runs per mode. The previous backend used a different syn
 ## Current results
 
 See [seven paired client runs](release/final.md) for reads, writes, latency and batch behavior after the client change. The [engine scale report](release/README.md) covers up to one million keys. Its earlier profile section records the intermediate batch-read regression. Retain both results when evaluating a change.
+
+## Repeated overwrites
+
+Compile with `dart compile exe benchmark/churn.dart -o build/churn`. Run `build/churn 20000 1` and `build/churn 20000 8` to compare 1 MiB and 8 MiB write buffers. Each mode replaces 10,000 keys through 20,000 batches of 100 values, flushes and reopens every 500 batches and checks the final revision of every key. The harness invokes compaction at the same thresholds as the owner.
+
+The M3 Pro AOT sample in release/churn.jsonl measured 377 merges and 3.56 logical bytes written per payload byte at 1 MiB. At the default 8 MiB it measured 8 merges and 1.15 bytes per payload byte. Durable batch p99 went from 35.8 ms to 0.39 ms, but the longest merge went from 42 ms to 191 ms. The p99 excludes these rare stalls at the default budget. Batch timings include merge time and exclude scheduled reopens. Totals include reopens. Logical bytes count the lengths of manifests, logs and runs written during the test. Filesystem journaling and device write traffic are outside this measure. Peak RSS covers both modes in one process.
+
+## First read during automatic compaction
+
+Run `flutter test --no-pub -r expanded benchmark/rollover_test.dart`. Each of 15 passes writes 4,000 values with a 1 MiB buffer, times a checked point read and waits for flush. On the M3 Pro debug host the median first read measured 23.327 ms before and 0.563 ms with reads enabled during worker execution. Median elapsed time through flush was 23.465 ms and 23.174 ms respectively. Queued writes still wait for installation.

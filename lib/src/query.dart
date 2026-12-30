@@ -117,6 +117,31 @@ class Collection<T> {
         : adapter.decode(await _decrypt(key, value as Document));
   }
 
+  /// Decode one committed model at a time, including null on deletion.
+  /// Like store watches this polls latest values and can coalesce updates.
+  Stream<T?> watch(
+    String id, {
+    Duration interval = const Duration(milliseconds: 100),
+  }) async* {
+    await for (final row in _store.watch(id, interval: interval)) {
+      yield row == null
+          ? null
+          : adapter.decode(await _decrypt(id, row as Document));
+    }
+  }
+
+  /// Decode all requested IDs from a single database snapshot.
+  /// Missing IDs are omitted and repeated IDs are returned once.
+  Future<Map<String, T>> getAll(Iterable<String> ids) async {
+    final rows = await _store.getAll(ids);
+    return {
+      for (final entry in rows.entries)
+        entry.key: adapter.decode(
+          await _decrypt(entry.key, entry.value as Document),
+        ),
+    };
+  }
+
   String _context(String id, String field) =>
       jsonEncode(['field', name, id, field]);
   Future<Document> _decrypt(String id, Document doc) async {

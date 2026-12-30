@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -34,6 +35,28 @@ void main() {
         expect((await c.visible('u', {}))!.containsKey('private'), false);
         expect((await c.get('u'))!['private'], secret);
         expect((await c.query().find()).single['private'], secret);
+        final selected = await c.getAll(['missing', 'u', 'u']);
+        expect(selected.keys, ['u']);
+        expect(selected['u']!['private'], secret);
+        final changes = StreamIterator(
+          c
+              .watch('u', interval: const Duration(milliseconds: 5))
+              .map((row) => row?['private'])
+              .distinct(),
+        );
+        try {
+          expect(await changes.moveNext(), isTrue);
+          expect(changes.current, secret);
+          await c.put({'id': 'u', 'private': 'updated'});
+          expect(await changes.moveNext(), isTrue);
+          expect(changes.current, 'updated');
+          await c.delete('u');
+          expect(await changes.moveNext(), isTrue);
+          expect(changes.current, isNull);
+          await c.put({'id': 'u', 'private': secret});
+        } finally {
+          await changes.cancel();
+        }
         expect(() => c.index(['private']), throwsArgumentError);
         expect(
           () => c.query().where('private', '=', secret),
