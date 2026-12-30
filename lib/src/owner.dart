@@ -2,8 +2,10 @@ part of '../veltara_db.dart';
 
 typedef _Request = (SendPort, List<_Op>, bool, String, SendPort?);
 
-Future<void> _owner((SendPort, String, Durability, int) args) async {
-  final (ready, path, mode, budget) = args;
+Future<void> _owner(
+  (SendPort, String, Durability, int, MemTableMode) args,
+) async {
+  final (ready, path, mode, budget, memTable) = args;
   final inbox = ReceivePort();
   Engine? handle;
   Future<void>? rollover;
@@ -28,6 +30,7 @@ Future<void> _owner((SendPort, String, Durability, int) args) async {
       path,
       durable: mode == Durability.durable,
       bufferBytes: budget,
+      hashMemtable: memTable == MemTableMode.hash,
     );
     ready.send(inbox.sendPort);
     var requests = 0, hits = 0, misses = 0, compaction = 0;

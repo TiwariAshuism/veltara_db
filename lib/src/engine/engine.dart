@@ -13,7 +13,14 @@ class Engine {
   final bool durable;
   final int bufferBytes;
   final void Function(String)? fault;
-  final _buffer = SplayTreeMap<String, Uint8List?>();
+  final bool hashMemtable;
+  late final Changes _buffer = hashMemtable
+      ? <String, Uint8List?>{}
+      : SplayTreeMap<String, Uint8List?>();
+  // Point reads need no ordering. Reuse ordering across overwrites and deletes.
+  List<String>? _sorted;
+  List<String> get _orderedKeys =>
+      _sorted ??= (_buffer.keys.toList(growable: false)..sort());
   RandomAccessFile? _lock, _log;
   _Table? _table;
   int _sequence = 0, _generation = 0, _bytes = 0;
@@ -28,6 +35,7 @@ class Engine {
   Engine(
     this.path, {
     this.durable = true,
+    this.hashMemtable = false,
     this.bufferBytes = 8 << 20,
     this.fault,
   }) {
@@ -137,14 +145,19 @@ class Engine {
     return _buffer.containsKey(key) ? null : _table!.read(key);
   }
 
-  Iterable<String> get keys =>
-      _mergeKeys(_table?.offsets.keys ?? const [], _buffer);
+  Iterable<String> get keys => _mergeKeys(
+    _table?.offsets.keys ?? const [],
+    hashMemtable
+        ? _orderedKeys.map((key) => MapEntry(key, _buffer[key]))
+        : _buffer.entries,
+  );
 
   void _apply(Changes changes) {
     changes.forEach((key, value) {
       if (_buffer.containsKey(key)) {
         _bytes -= _buffer[key]?.length ?? 0;
       } else {
+        _sorted = null;
         _bytes += 64 + key.length * 2;
       }
       _buffer[key] = value;
@@ -215,10 +228,10 @@ class Engine {
         temp.path,
         old,
         frozen,
-        // The owner cannot mutate the tree between these synchronous traversals.
-        // Copying flat lists avoids cloning every tree node into the worker.
-        _buffer.keys.toList(growable: false),
-        _buffer.values.toList(growable: false),
+        hashMemtable ? _orderedKeys : _buffer.keys.toList(growable: false),
+        hashMemtable
+            ? [for (final key in _orderedKeys) _buffer[key]]
+            : _buffer.values.toList(growable: false),
       );
       if (_sequence != frozen || _poisoned) {
         throw StateError('Retry compaction after concurrent writes');
@@ -237,6 +250,7 @@ class Engine {
       _generation = frozen;
       _logBytes = 0;
       _buffer.clear();
+      _sorted = null;
       _bytes = 0;
       priorLog?.closeSync();
       priorTable?.close();

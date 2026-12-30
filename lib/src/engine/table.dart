@@ -78,10 +78,13 @@ class _Table {
 }
 
 // Both inputs iterate in key order. A frozen map retains insertion order.
-Iterable<String> _mergeKeys(Iterable<String> base, Changes updates) sync* {
+Iterable<String> _mergeKeys(
+  Iterable<String> base,
+  Iterable<MapEntry<String, Uint8List?>> updates,
+) sync* {
   final old = base.iterator;
   var more = old.moveNext();
-  for (final entry in updates.entries) {
+  for (final entry in updates) {
     while (more && old.current.compareTo(entry.key) < 0) {
       yield old.current;
       more = old.moveNext();

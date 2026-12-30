@@ -33,6 +33,9 @@ typedef Document = Map<String, dynamic>;
 /// Durable waits for a log flush. Buffered can lose acknowledged writes on a crash.
 enum Durability { durable, buffered }
 
+/// Ordered favors scans. Hash defers sorting until a scan or compaction.
+enum MemTableMode { ordered, hash }
+
 typedef _Op = (_Cmd, List<Object?>);
 typedef _Row = Map<String, Object?>;
 typedef _Rows = List<Map<String, Object?>>;
@@ -71,6 +74,7 @@ class Veltara {
     Durability durability = Durability.durable,
     int cacheBytes = 16777216,
     int bufferBytes = 8 << 20,
+    MemTableMode memTable = MemTableMode.ordered,
     List<Adapter> adapters = const [],
   }) async {
     if (useMacOsLoginKeychain && !Platform.isMacOS) {
@@ -100,6 +104,7 @@ class Veltara {
         path,
         durability,
         bufferBytes,
+        memTable,
       ), onError: ready.sendPort);
       final result = await ready.first.timeout(const Duration(seconds: 20));
       if (result is! SendPort) throw StateError('$result');
