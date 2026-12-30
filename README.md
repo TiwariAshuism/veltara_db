@@ -107,7 +107,7 @@ Use `db.stats()`, `db.flush()` and `db.compact()` for diagnostics and maintenanc
 
 ## Optional packages
 
-The repository includes veltara_db_generator, veltara_db_migrate_sqlite and veltara_db_migrate_hive. Use local path dependencies during preview. Importers copy a stable snapshot into a separate namespace. Verify results before switching application reads.
+The repository includes veltara_db_generator, veltara_db_migrate_sqlite and veltara_db_migrate_hive. Use local path dependencies during preview. Importers copy a stable snapshot into a separate namespace. Restore needs a writable private source directory, space for a temporary plaintext copy and memory for the unique keys. Duplicate keys fail before any batch commits. Verify results before switching application reads.
 
 ## Secure-storage upgrades
 

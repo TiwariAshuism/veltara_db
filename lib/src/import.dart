@@ -17,24 +17,29 @@ class ImportSnapshot {
     Stream<(String, Object?)> records,
   ) async {
     await target.create(exclusive: true);
-    final out = await target.open(mode: FileMode.write);
     try {
-      await for (final (key, value) in records) {
-        if (value is Uint8List) {
-          throw ArgumentError(
-            'Convert binary values to portable JSON explicitly',
-          );
+      final out = await target.open(mode: FileMode.write);
+      try {
+        await for (final (key, value) in records) {
+          if (value is Uint8List) {
+            throw ArgumentError(
+              'Convert binary values to portable JSON explicitly',
+            );
+          }
+          await out.writeString('${jsonEncode([key, value])}\n');
         }
-        await out.writeString('${jsonEncode([key, value])}\n');
+        await out.flush();
+      } finally {
+        await out.close();
       }
-      await out.flush();
-    } finally {
-      await out.close();
+      return ImportSnapshot(
+        target,
+        (await sha256.bind(target.openRead()).first).toString(),
+      );
+    } catch (_) {
+      if (await target.exists()) await target.delete();
+      rethrow;
     }
-    return ImportSnapshot(
-      target,
-      (await sha256.bind(target.openRead()).first).toString(),
-    );
   }
 
   Stream<List<dynamic>> _rows() async* {
@@ -43,7 +48,11 @@ class ImportSnapshot {
             .openRead()
             .transform(utf8.decoder)
             .transform(const LineSplitter())) {
-      yield jsonDecode(line) as List;
+      final row = jsonDecode(line);
+      if (row is! List || row.length != 2 || row.first is! String) {
+        throw const FormatException('Expected a key/value pair');
+      }
+      yield row;
     }
   }
 
@@ -54,9 +63,35 @@ class ImportSnapshot {
     void Function(int)? progress,
   }) async {
     if (batchSize < 1) throw ArgumentError.value(batchSize);
-    if ((await sha256.bind(file.openRead()).first).toString() != digest) {
-      throw StateError('Snapshot changed');
+    // Never reopen a caller-controlled path between validation and commits.
+    final staging = await file.parent.createTemp('.velt-import-');
+    try {
+      final copy = await file.copy(p.join(staging.path, 'records'));
+      if ((await sha256.bind(copy.openRead()).first).toString() != digest) {
+        throw StateError('Snapshot changed');
+      }
+      final snapshot = ImportSnapshot(copy, digest);
+      await snapshot._validateKeys();
+      return await snapshot._apply(db, batchSize, progress);
+    } finally {
+      await staging.delete(recursive: true);
     }
+  }
+
+  Future<void> _validateKeys() async {
+    final keys = <String>{};
+    await for (final row in _rows()) {
+      if (!keys.add(row.first as String)) {
+        throw StateError('Duplicate snapshot key');
+      }
+    }
+  }
+
+  Future<int> _apply(
+    Veltara db,
+    int batchSize,
+    void Function(int)? progress,
+  ) async {
     final checkpoint = Store._(db, 'imports');
     final dest = store(db);
     final cursor = (await checkpoint.get(digest) as int?) ?? 0;

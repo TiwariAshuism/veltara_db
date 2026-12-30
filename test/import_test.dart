@@ -3,6 +3,58 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:veltara_db/veltara_db.dart';
 
 void main() {
+  test('failed capture removes only the new file', () async {
+    final root = Directory.systemTemp.createTempSync();
+    addTearDown(() => root.deleteSync(recursive: true));
+    final file = File('${root.path}/data');
+    await expectLater(
+      ImportSnapshot.capture(file, Stream.error(StateError('broken'))),
+      throwsStateError,
+    );
+    expect(file.existsSync(), isFalse);
+    file.writeAsStringSync('original');
+    await expectLater(
+      ImportSnapshot.capture(file, const Stream.empty()),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(file.readAsStringSync(), 'original');
+  });
+
+  test(
+    'duplicate keys fail before writes and source replacement cannot alter batches',
+    () async {
+      final root = Directory.systemTemp.createTempSync();
+      addTearDown(() => root.deleteSync(recursive: true));
+      final db = await Veltara.open(name: 'target', root: root);
+      addTearDown(db.close);
+      final invalid = await ImportSnapshot.capture(
+        File('${root.path}/bad'),
+        Stream.fromIterable([('a', 1), ('a', 2)]),
+      );
+      await expectLater(invalid.restore(db, batchSize: 1), throwsStateError);
+      expect(await invalid.store(db).get('a'), isNull);
+      final file = File('${root.path}/good');
+      final valid = await ImportSnapshot.capture(
+        file,
+        Stream.fromIterable([('a', 1), ('b', 2)]),
+      );
+      expect(
+        await valid.restore(
+          db,
+          batchSize: 1,
+          progress: (n) {
+            if (n == 1) file.writeAsStringSync('replaced');
+          },
+        ),
+        2,
+      );
+      expect(await valid.store(db).get('b'), 2);
+      expect(
+        root.listSync().where((e) => e.path.contains('.velt-import-')),
+        isEmpty,
+      );
+    },
+  );
   test('resume after reopen and refuse changed source', () async {
     final root = Directory.systemTemp.createTempSync();
     final file = File('${root.path}/source.jsonl');
