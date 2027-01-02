@@ -10,24 +10,25 @@ int _compare(Object? a, Object? b) {
   throw ArgumentError('Incompatible query values');
 }
 
+RegExp _like(String b) {
+  final pattern = b
+      .split('')
+      .map(
+        (c) => c == '%'
+            ? '.*'
+            : c == '_'
+            ? '.'
+            : RegExp.escape(c),
+      )
+      .join();
+  return RegExp('^$pattern\$', caseSensitive: false, dotAll: true);
+}
+
 bool _matches(dynamic a, String op, dynamic b) {
   if (op == 'IS' || op == '=') return a == b;
   if (op == '!=') return a != b;
   if (a == null || b == null) return false;
-  if (op == 'LIKE') {
-    final pattern = (b as String)
-        .split('')
-        .map(
-          (c) => c == '%'
-              ? '.*'
-              : c == '_'
-              ? '.'
-              : RegExp.escape(c),
-        )
-        .join();
-    return a is String &&
-        RegExp('^$pattern\$', caseSensitive: false, dotAll: true).hasMatch(a);
-  }
+  if (op == 'LIKE') return a is String && (b as RegExp).hasMatch(a);
   final result = _compare(a, b);
   return switch (op) {
     '>' => result > 0,
@@ -277,6 +278,17 @@ extension _Indexes on _View {
     final distinct = agg == 'approxDistinct' ? _Distinct() : null;
     int count = 0;
     num? total;
+    // Compile wildcard expressions once per scan, outside the row loop.
+    final predicates = filters.any((f) => f.$2 == 'LIKE')
+        ? [
+            for (final (field, op, value) in filters)
+              (
+                field,
+                op,
+                op == 'LIKE' && value is String ? _like(value) : value,
+              ),
+          ]
+        : filters;
     for (final id in selected ?? keys(ns)) {
       if (after != null && id.compareTo(after) <= 0) continue;
       final row = value(ns, id) as Document;
@@ -284,7 +296,9 @@ extension _Indexes on _View {
         final token = row[building.$3];
         if (token is String) filter!.probe(token, insert: true);
       }
-      if (filters.every((test) => _matches(row[test.$1], test.$2, test.$3))) {
+      if (predicates.every(
+        (test) => _matches(row[test.$1], test.$2, test.$3),
+      )) {
         if (agg != null) {
           final v = row[request['field']];
           if (v == null) continue;

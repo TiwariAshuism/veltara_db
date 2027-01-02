@@ -59,6 +59,16 @@ void main() {
         expect(await ids(items.query().where('title', 'LIKE', 'v%._')), 'bd');
         expect(
           await ids(
+            items
+                .query()
+                .where('title', 'LIKE', 'V%')
+                .where('title', 'LIKE', '%.1'),
+          ),
+          'd',
+        );
+        expect(await ids(items.query().where('title', 'LIKE', '%.2')), 'b');
+        expect(
+          await ids(
             items.query().where('group', '=', 'red').where('price', '=', 2),
           ),
           'c',
