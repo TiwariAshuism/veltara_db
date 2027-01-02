@@ -109,7 +109,7 @@ Use `db.stats()`, `db.flush()` and `db.compact()` for diagnostics and maintenanc
 
 ## Architecture
 
-Veltara uses a log-structured merge tree with one mutable, sorted memory table and one immutable sorted file per active generation. A dedicated Dart isolate owns each open database. SQLite and Hive are optional import sources.
+Veltara uses a log-structured merge tree with one mutable memory table and one immutable sorted file per active generation. A dedicated Dart isolate owns each open database. SQLite and Hive are optional import sources.
 
 ### High-level architecture
 
@@ -138,13 +138,37 @@ Database isolate
 | Compact | A worker merges committed updates with the previous sorted table. The owner validates the new table and replaces the manifest. Eligible reads can continue during the build. Writes wait. |
 | Reopen | Validate the sorted file, rebuild offsets and replay the WAL. Preserve a copy before trimming a recoverable incomplete tail. Invalid checksums stop recovery. |
 
-The offset map uses memory proportional to the number of keys. A Bloom filter would duplicate its missing-key check. Large databases also pay for the full sorted-table scan at open and for rewriting live records during compaction.
+The offset map uses memory proportional to the number of keys. It resolves primary key misses exactly. Large databases also pay for the full sorted-table scan at open and for rewriting live records during compaction.
+
+### Choosing a memory table
+
+The default `MemTableMode.ordered` keeps keys sorted for scans. For workloads dominated by individual key lookups, try `Veltara.open(name: 'events', memTable: MemTableMode.hash)`. Hash mode sorts keys on the first scan or compaction and reuses that order until new keys arrive. Both modes use the same files and recovery rules.
+
+### Filtering and counting
+
+For an unindexed string equality search, one complete scan can populate a 16 KiB Bloom filter. The owner remembers one field and collection at a time. A definite miss skips the next scan. A possible hit still checks the records. Writes invalidate the filter and staged changes bypass it. Short pages never publish incomplete filters. Use a secondary index for frequent positive searches.
+
+Use `await people.query().approximateDistinct('city')` for a single-pass estimate of distinct non-null scalar values. HyperLogLog uses 4,096 one-byte registers per estimate. It still visits matching rows. Use `aggregate('count', 'city')` to count non-null occurrences exactly, including duplicates. Estimates are unsuitable for enforcing uniqueness or validating migrations.
 
 ## Performance
 
+### Workload tradeoffs
+
+Median elapsed time on an Apple M3 Pro. The first three rows compare memory table modes over 12 paired Dart AOT runs. The final rows compare Flutter debug queries before and after each change over five passes on 10,000 compacted documents. Query trials target absent values.
+
+| Workload | Baseline | With change |
+|---|---:|---:|
+| One durable batch of 40,000 keys | Ordered 66.69 ms | Hash 30.21 ms |
+| 40,000 hits and 40,000 misses | Ordered 30.46 ms | Hash 2.63 ms |
+| First ordered key scan | Ordered 2.19 ms | Hash 15.04 ms |
+| Initial unindexed equality miss | 10.37 ms | Bloom build 11.12 ms |
+| 20 further equality misses | 199.50 ms | Bloom probes 2.13 ms |
+| Four wildcard searches | 56.20 ms | Reused patterns 39.11 ms |
+
+
 ### Flutter API
 
-Median elapsed milliseconds across five runs per mode on an Apple M3 Pro, macOS, Flutter 3.47.4 and Dart 3.13.3. Each run starts with a fresh database. These Flutter debug tests include isolate communication. They are useful for comparing API calls on this machine. Profile a release build on your target device before choosing a durability policy.
+Earlier baseline at `9ac8fef`. Median elapsed milliseconds across five runs per mode on an Apple M3 Pro, macOS, Flutter 3.47.4 and Dart 3.13.3. Each run starts with a fresh database. These Flutter debug tests include isolate communication. They are useful for comparing API calls on this machine. Profile a release build on your target device before choosing a durability policy.
 
 | Workload | Durable (default) | Buffered |
 |---|---:|---:|

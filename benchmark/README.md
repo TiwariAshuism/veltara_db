@@ -38,3 +38,19 @@ build/point 4096
 The Flutter debug test alternates modes across five passes. Keys are decimal strings, values are integers. The test writes individually, reads, resets, writes one batch and bulk reads. It then adds 10,000 indexed documents, compacts and checks 1,000 equality lookups. Each mode starts in a fresh directory. The first read phase precedes compaction.
 
 For the AOT comparison, use independent checkouts at c18c55f and 9ac8fef. Copy benchmark/point.dart from the latter into the former before compiling. Build one executable per checkout. For each payload size run 12 pairs, alternating which executable starts first. The JSON identifies the baseline as prepoint and the candidate as postpoint. Each process commits a batch, compacts and checks shuffled hits, sorted hits and absent keys in that order. Batch construction, compaction and final verification are outside lookup timings. No file cache eviction is requested. Use the median per executable and size.
+
+## Memory tables and scan filters
+
+[Raw samples](release/algorithms.json) use microseconds except peak RSS in bytes. Run from the checkout root after dependency resolution.
+
+~~~sh
+dart compile exe benchmark/memtable.dart -o build/memtable
+build/memtable ordered
+build/memtable hash
+flutter test --no-pub -r expanded benchmark/misses_test.dart
+flutter test --no-pub -r expanded benchmark/like_test.dart
+~~~
+
+The AOT fixture at 1fec4d6 alternates modes for 12 pairs in fresh processes. The labels mempre and mempost mean ordered and hash in the same executable. Each query fixture records five pairs of initial and subsequent elapsed times in one process. Each pass commits a write before the first miss. The second timing covers 20 equality searches or four LIKE searches. Compare the equality fixture from 38cb72a against 1fec4d6 and the wildcard fixture against 448927c by copying the matching test into each baseline checkout. Absent probes favor Bloom filtering. Present values, saturated filters and frequent writes can still require scans.
+
+Design references include [RocksDB memory table tradeoffs](https://github.com/facebook/rocksdb/wiki/MemTable), [HyperLogLog in Practice](https://research.google/pubs/hyperloglog-in-practice-algorithmic-engineering-of-a-state-of-the-art-cardinality-estimation-algorithm/) and [ArceKV on changing LSM workloads](https://www.vldb.org/pvldb/vol19/p958-liu.pdf). The estimator uses classical HyperLogLog with linear counting. The single-run engine does not implement multi-level compaction policies.

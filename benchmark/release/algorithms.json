@@ -1,0 +1,308 @@
+{
+  "memtable": [
+    {
+      "write": 73834,
+      "point": 28872,
+      "firstScan": 2320,
+      "afterScan": 29628,
+      "compact": 78300,
+      "peakRSS": 87851008,
+      "exe": "mempre"
+    },
+    {
+      "write": 30212,
+      "point": 2587,
+      "firstScan": 14811,
+      "afterScan": 2788,
+      "compact": 79598,
+      "peakRSS": 87228416,
+      "exe": "mempost"
+    },
+    {
+      "write": 29663,
+      "point": 2591,
+      "firstScan": 15069,
+      "afterScan": 2865,
+      "compact": 78995,
+      "peakRSS": 87195648,
+      "exe": "mempost"
+    },
+    {
+      "write": 65227,
+      "point": 30315,
+      "firstScan": 2099,
+      "afterScan": 30131,
+      "compact": 78289,
+      "peakRSS": 87785472,
+      "exe": "mempre"
+    },
+    {
+      "write": 65552,
+      "point": 30342,
+      "firstScan": 2202,
+      "afterScan": 31006,
+      "compact": 79928,
+      "peakRSS": 87900160,
+      "exe": "mempre"
+    },
+    {
+      "write": 29595,
+      "point": 2537,
+      "firstScan": 14842,
+      "afterScan": 2820,
+      "compact": 77490,
+      "peakRSS": 87179264,
+      "exe": "mempost"
+    },
+    {
+      "write": 29298,
+      "point": 2586,
+      "firstScan": 14814,
+      "afterScan": 2755,
+      "compact": 77113,
+      "peakRSS": 87179264,
+      "exe": "mempost"
+    },
+    {
+      "write": 66066,
+      "point": 30210,
+      "firstScan": 2131,
+      "afterScan": 30573,
+      "compact": 79669,
+      "peakRSS": 87834624,
+      "exe": "mempre"
+    },
+    {
+      "write": 68464,
+      "point": 32214,
+      "firstScan": 2125,
+      "afterScan": 30952,
+      "compact": 81396,
+      "peakRSS": 87883776,
+      "exe": "mempre"
+    },
+    {
+      "write": 31057,
+      "point": 2748,
+      "firstScan": 15328,
+      "afterScan": 2855,
+      "compact": 77954,
+      "peakRSS": 87113728,
+      "exe": "mempost"
+    },
+    {
+      "write": 30206,
+      "point": 2632,
+      "firstScan": 15167,
+      "afterScan": 2862,
+      "compact": 77169,
+      "peakRSS": 87179264,
+      "exe": "mempost"
+    },
+    {
+      "write": 66513,
+      "point": 30898,
+      "firstScan": 2303,
+      "afterScan": 31426,
+      "compact": 80058,
+      "peakRSS": 87834624,
+      "exe": "mempre"
+    },
+    {
+      "write": 67654,
+      "point": 29876,
+      "firstScan": 2080,
+      "afterScan": 31636,
+      "compact": 81033,
+      "peakRSS": 87900160,
+      "exe": "mempre"
+    },
+    {
+      "write": 30690,
+      "point": 2675,
+      "firstScan": 14947,
+      "afterScan": 2794,
+      "compact": 77432,
+      "peakRSS": 87212032,
+      "exe": "mempost"
+    },
+    {
+      "write": 30373,
+      "point": 2632,
+      "firstScan": 15172,
+      "afterScan": 2861,
+      "compact": 80019,
+      "peakRSS": 87228416,
+      "exe": "mempost"
+    },
+    {
+      "write": 64818,
+      "point": 30012,
+      "firstScan": 2276,
+      "afterScan": 31857,
+      "compact": 84228,
+      "peakRSS": 87916544,
+      "exe": "mempre"
+    },
+    {
+      "write": 66867,
+      "point": 30570,
+      "firstScan": 2124,
+      "afterScan": 31171,
+      "compact": 88196,
+      "peakRSS": 87900160,
+      "exe": "mempre"
+    },
+    {
+      "write": 30034,
+      "point": 2810,
+      "firstScan": 15005,
+      "afterScan": 2804,
+      "compact": 78118,
+      "peakRSS": 87179264,
+      "exe": "mempost"
+    },
+    {
+      "write": 29750,
+      "point": 2582,
+      "firstScan": 14794,
+      "afterScan": 2793,
+      "compact": 78069,
+      "peakRSS": 87080960,
+      "exe": "mempost"
+    },
+    {
+      "write": 65949,
+      "point": 49008,
+      "firstScan": 3881,
+      "afterScan": 58486,
+      "compact": 93788,
+      "peakRSS": 87834624,
+      "exe": "mempre"
+    },
+    {
+      "write": 71436,
+      "point": 33354,
+      "firstScan": 2308,
+      "afterScan": 33459,
+      "compact": 89556,
+      "peakRSS": 87851008,
+      "exe": "mempre"
+    },
+    {
+      "write": 31136,
+      "point": 2890,
+      "firstScan": 15753,
+      "afterScan": 3022,
+      "compact": 136519,
+      "peakRSS": 87195648,
+      "exe": "mempost"
+    },
+    {
+      "write": 31289,
+      "point": 2782,
+      "firstScan": 15334,
+      "afterScan": 2890,
+      "compact": 81586,
+      "peakRSS": 87162880,
+      "exe": "mempost"
+    },
+    {
+      "write": 67967,
+      "point": 31966,
+      "firstScan": 2178,
+      "afterScan": 32809,
+      "compact": 83105,
+      "peakRSS": 87916544,
+      "exe": "mempre"
+    }
+  ],
+  "premisses": [
+    [
+      30810,
+      208535
+    ],
+    [
+      13315,
+      211345
+    ],
+    [
+      10365,
+      198749
+    ],
+    [
+      9753,
+      199504
+    ],
+    [
+      9932,
+      197335
+    ]
+  ],
+  "postmisses": [
+    [
+      34317,
+      2743
+    ],
+    [
+      11158,
+      2132
+    ],
+    [
+      10967,
+      2045
+    ],
+    [
+      10434,
+      2111
+    ],
+    [
+      11121,
+      2141
+    ]
+  ],
+  "likebefore": [
+    [
+      38425,
+      60418
+    ],
+    [
+      19911,
+      56198
+    ],
+    [
+      15357,
+      57557
+    ],
+    [
+      14084,
+      56113
+    ],
+    [
+      13861,
+      55916
+    ]
+  ],
+  "likeafter": [
+    [
+      31009,
+      43786
+    ],
+    [
+      11682,
+      40664
+    ],
+    [
+      11948,
+      39106
+    ],
+    [
+      11855,
+      39038
+    ],
+    [
+      9399,
+      39038
+    ]
+  ]
+}
