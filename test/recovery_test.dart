@@ -6,6 +6,39 @@ import 'package:veltara_db/src/engine/engine.dart';
 
 void main() {
   late Directory d;
+  test('CRC32 matches the format-1 polynomial on unaligned slices', () {
+    final bytes = Uint8List.fromList(List.generate(1030, (i) => i * 37));
+    expect(checksum(Uint8List.fromList('123456789'.codeUnits)), 0xcbf43926);
+    for (var length = 0; length <= 1025; length++) {
+      final slice = Uint8List.sublistView(bytes, 3, 3 + length);
+      var crc = 0xffffffff;
+      for (final b in slice) {
+        crc ^= b;
+        for (var i = 0; i < 8; i++) {
+          crc = (crc >> 1) ^ (crc.isOdd ? 0xedb88320 : 0);
+        }
+      }
+      expect(checksum(slice), crc ^ 0xffffffff);
+    }
+  });
+  test('compaction preserves block boundaries and oversized frames', () async {
+    final db = Engine(d.path);
+    final rows = <String, Uint8List>{
+      'a': Uint8List((256 << 10) - 37)..last = 1,
+      'b': Uint8List(1)..last = 2,
+      'c': Uint8List(300000)..last = 3,
+      'é😀': Uint8List(100)..last = 4,
+    };
+    db.commit(rows);
+    await db.compact();
+    db.close();
+    final reopened = Engine(d.path);
+    addTearDown(reopened.close);
+    reopened.verify();
+    for (final entry in rows.entries) {
+      expect(reopened.read(entry.key), entry.value);
+    }
+  });
   setUp(() {
     d = Directory.systemTemp.createTempSync();
   });

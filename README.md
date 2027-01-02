@@ -152,6 +152,19 @@ Use `await people.query().approximateDistinct('city')` for a single-pass estimat
 
 ## Performance
 
+### Durable writes and compaction
+
+The engine computes the same on-disk CRC32 four bytes at a time for larger records. Each compaction worker reuses a 256 KiB output buffer and writes oversized records separately. No database conversion is required for this change.
+
+Median elapsed milliseconds across eight Dart AOT trials per build on an Apple M3 Pro. Each batch contains 1,000 keys. Values in each cell show the baseline at `bd74172`, the checksum change alone and the combined changes, in that order.
+
+| Direct engine workload | Write | Compact | Verify |
+|---|---:|---:|---:|
+| 100,000 × 64 B | 100.5 → 83.9 → 84.3 | 216.8 → 177.8 → 173.9 | 61.4 → 49.3 → 49.9 |
+| 10,000 × 4 KiB | 157.2 → 71.5 → 71.8 | 466.1 → 211.4 → 200.7 | 148.7 → 63.7 → 63.6 |
+
+Median process peak memory changed from 89.2 to 79.2 MiB for small records and from 82.5 to 85.0 MiB for larger records. The benchmark shares input payloads and measures a fresh store. Repeated merges can still stall writes.
+
 ### Workload tradeoffs
 
 Median elapsed time on an Apple M3 Pro. The first three rows compare memory table modes over 12 paired Dart AOT runs. The final rows compare Flutter debug queries before and after each change over five passes on 10,000 compacted documents. Query trials target absent values.

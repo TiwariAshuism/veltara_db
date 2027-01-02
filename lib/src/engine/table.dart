@@ -110,13 +110,28 @@ Future<void> _build(
   _verifyLog(log, previous, sequence);
   final output = File(next).openSync(mode: FileMode.write);
   try {
-    final block = BytesBuilder(copy: false);
+    final block = Uint8List(256 * 1024);
+    var used = 0;
+    void drain() {
+      if (used > 0) output.writeFromSync(block, 0, used);
+      used = 0;
+    }
+
     var count = 0;
     void append(String key, Uint8List? value) {
       if (value == null) return;
-      block.add(frame(sequence, {key: value}));
-      if (block.length >= 256 * 1024) {
-        output.writeFromSync(block.takeBytes());
+      // Reserve the worst-case UTF-8 key size before encoding.
+      if (block.length - used < 36 + key.length * 3 + value.length) drain();
+      final record = frame(
+        sequence,
+        {key: value},
+        scratch: block,
+        offset: used,
+      );
+      if (record.length > block.length) {
+        output.writeFromSync(record);
+      } else {
+        used += record.length;
       }
       count++;
     }
@@ -147,7 +162,7 @@ Future<void> _build(
     while (cursor < keys.length) {
       advance();
     }
-    if (block.isNotEmpty) output.writeFromSync(block.takeBytes());
+    drain();
     final footer = Uint8List(8);
     ByteData.sublistView(footer).setUint64(0, count);
     output.writeFromSync(frame(sequence, {'': footer}));

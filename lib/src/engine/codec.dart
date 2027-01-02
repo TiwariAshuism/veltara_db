@@ -18,9 +18,28 @@ final _table = Uint32List.fromList(
   }),
 );
 
+// Each table advances a byte's contribution by another eight bits.
+Uint32List _advance(Uint32List previous) =>
+    Uint32List.fromList([for (final n in previous) (n >> 8) ^ _table[n & 255]]);
+final _one = _advance(_table);
+final _two = _advance(_one);
+final _three = _advance(_two);
+
 int checksum(Uint8List bytes) {
   var crc = 0xffffffff;
-  for (var i = 0; i < bytes.length; i++) {
+  var i = 0;
+  if (bytes.length >= 64) {
+    final data = ByteData.sublistView(bytes);
+    for (; i + 4 <= bytes.length; i += 4) {
+      final n = crc ^ data.getUint32(i, Endian.little);
+      crc =
+          _three[n & 255] ^
+          _two[(n >> 8) & 255] ^
+          _one[(n >> 16) & 255] ^
+          _table[n >> 24];
+    }
+  }
+  for (; i < bytes.length; i++) {
     crc = (crc >> 8) ^ _table[(crc ^ bytes[i]) & 255];
   }
   return crc ^ 0xffffffff;
@@ -28,7 +47,12 @@ int checksum(Uint8List bytes) {
 
 /// Header checksum protects the length before allocation. A missing trailer
 /// marks an incomplete tail only in the active log.
-Uint8List frame(int sequence, Changes changes) {
+Uint8List frame(
+  int sequence,
+  Changes changes, {
+  Uint8List? scratch,
+  int offset = 0,
+}) {
   final entries = <(List<int>, Uint8List?)>[];
   var size = 0;
   changes.forEach((key, value) {
@@ -49,7 +73,10 @@ Uint8List frame(int sequence, Changes changes) {
     if (size > maxFrame) throw ArgumentError('Transaction exceeds 64 MiB');
     entries.add((bytes, value));
   });
-  final bytes = Uint8List(size + 28);
+  final length = size + 28;
+  final bytes = scratch != null && scratch.length - offset >= length
+      ? Uint8List.sublistView(scratch, offset, offset + length)
+      : Uint8List(length);
   final view = ByteData.sublistView(bytes);
   view.setUint32(0, _magic);
   view.setUint32(4, size);
