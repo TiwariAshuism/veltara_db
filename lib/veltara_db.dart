@@ -16,6 +16,7 @@ import 'package:path_provider/path_provider.dart';
 import 'dart:collection';
 import 'src/engine/engine.dart';
 import 'src/engine/codec.dart';
+import 'src/engine/scalars.dart';
 part 'src/records.dart';
 part 'src/cache.dart';
 part 'src/indexes.dart';

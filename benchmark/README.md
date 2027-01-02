@@ -60,3 +60,7 @@ Design references include [RocksDB memory table tradeoffs](https://github.com/fa
 Build with `dart compile exe benchmark/blocks.dart -o build/blocks`. Run `build/blocks 64` and `build/blocks 4096`. [Samples](release/blocks.json) use microseconds and process peak RSS in bytes. Each size has eight trials per build in alternating forward and reverse build order. Build 0 is bd74172 with the fixture copied in. Build 1 changes only checksum calculation to slicing by four. Build 2 also reuses the worker output block.
 
 Each process uses a fresh directory and one durable commit per 1,000 keys. The timer covers key generation and commits, explicit compaction, then integrity verification separately. The input payload is shared across keys. RSS covers the entire process, including verification and the final lookup. This direct-engine test bypasses Flutter, automatic compaction scheduling and isolate messaging between the app and the database owner.
+
+## JSON string encoding
+
+Run `dart compile exe benchmark/strings.dart -o build/strings` then `build/strings`. [Each sample](release/strings.jsonl) contains UTF-16 length, iteration count, pass number, whether the candidate path is enabled and elapsed microseconds. Eight passes alternate call order. The timed loop includes payload conversion and copying into a one-byte-prefixed buffer. It excludes database operations. The candidate uses the previous encoder for Unicode and long strings. Tests compare the encoded bytes including control characters and unmatched surrogates.

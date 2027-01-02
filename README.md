@@ -152,6 +152,12 @@ Use `await people.query().approximateDistinct('city')` for a single-pass estimat
 
 ## Performance
 
+### String serialization
+
+Standalone ASCII string values up to 128 characters use a direct JSON-to-UTF-8 encoder. The on-disk bytes stay compatible. Longer strings, Unicode and nested objects keep the general encoder.
+
+In eight alternating Dart AOT passes on an Apple M3 Pro, encoding and copying 50,000 three-character strings took a median 4.15 ms versus 7.34 ms previously. For 72-character strings containing quotes and newlines it took 20.73 ms versus 50.16 ms. The Unicode control workloads changed by less than 1%. These timings exclude database I/O and isolate messaging.
+
 ### Durable writes and compaction
 
 The engine computes the same on-disk CRC32 four bytes at a time for larger records. Each compaction worker reuses a 256 KiB output buffer and writes oversized records separately. No database conversion is required for this change.

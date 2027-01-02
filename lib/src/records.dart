@@ -28,7 +28,7 @@ class _Value {
     int touched = 0,
     bool compressed = false,
   }) {
-    final payload = value is Uint8List ? value : utf8.encode(jsonEncode(value));
+    final payload = value is Uint8List ? value : encodeJsonValue(value);
     if (expires == 0 && touched == 0) {
       return Uint8List(payload.length + 1)
         ..[0] = compressed
